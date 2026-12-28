@@ -1,0 +1,21 @@
+{
+  "name": "Diploma Attendance",
+  "short_name": "Attendance",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F294A",
+  "theme_color": "#1E40AF",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-1254.png",
+      "sizes": "1254x1254",
+      "type": "image/png"
+    }
+  ]
+}
