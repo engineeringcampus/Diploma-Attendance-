@@ -381,7 +381,7 @@
           <option value="Lecturer">Lecturer</option>
           <option value="Lab Instructor">Lab Instructor</option>
           <option value="CR (Class Representative)">CR (Class Representative)</option>
-          <option value="Other">Other</option>
+          <option value="Others">Others</option>
         </select>
 
         <div id="otherDesignationWrap" style="display:none;">
@@ -486,7 +486,13 @@
       <select id="selAttendanceScope" class="sel" onchange="toggleAttendanceScopeMode()">
         <option value="subject">Subject-wise Attendance</option>
         <option value="class">Branch / Semester-wise Attendance</option>
+        <option value="others">Others</option>
       </select>
+
+      <div id="othersTitleWrap" style="display:none;">
+        <label class="lbl" for="inpOthersTitle">Title *</label>
+        <input type="text" id="inpOthersTitle" class="inp" placeholder="Enter Title">
+      </div>
 
       <label class="lbl" for="inpCollegeCode">College Code *</label>
       <input type="text" id="inpCollegeCode" class="inp" placeholder="Enter College Code" oninput="onlyDigits(this)" required>
@@ -503,7 +509,7 @@
         <option value="Electronics Engineering">Electronics Engineering</option>
         <option value="Computer Science and Engineering">Computer Science and Engineering</option>
         <option value="Automobile Engineering">Automobile Engineering</option>
-        <option value="Other">Other</option>
+        <option value="Others">Others</option>
       </select>
 
       <div id="otherBranchWrap" style="display:none;">
@@ -512,7 +518,7 @@
       </div>
 
       <label class="lbl" for="selSemester">Semester *</label>
-      <select id="selSemester" class="sel" required>
+      <select id="selSemester" class="sel" onchange="toggleOtherSemester()" required>
         <option value="">Select Semester</option>
         <option value="1st">1st</option>
         <option value="2nd">2nd</option>
@@ -520,7 +526,13 @@
         <option value="4th">4th</option>
         <option value="5th">5th</option>
         <option value="6th">6th</option>
+        <option value="Others">Others</option>
       </select>
+
+      <div id="otherSemesterWrap" style="display:none;">
+        <label class="lbl" for="inpOtherSemester">Semester *</label>
+        <input type="text" id="inpOtherSemester" class="inp" placeholder="Enter Semester">
+      </div>
 
       <div id="subjectSpecificFieldsWrap">
         <label class="lbl" for="inpSubjectCode">Subject Code *</label>
@@ -533,7 +545,7 @@
         <select id="selType" class="sel" onchange="toggleOtherType()">
           <option value="theory">Theory</option>
           <option value="lab">Lab</option>
-          <option value="other">Other</option>
+          <option value="others">Others</option>
         </select>
 
         <div id="otherTypeWrap" style="display:none;">
@@ -717,7 +729,7 @@
 
       <div id="quickRollsWrap">
         <label class="lbl" for="commaRollsPageInput">Roll Numbers</label>
-        <input type="text" id="commaRollsPageInput" class="inp" placeholder="1, 2, 3, 6">
+        <input type="text" id="commaRollsPageInput" class="inp" placeholder="1, 2, 3, 6 or all">
       </div>
 
       <div id="quickReasonWrap" style="display:none;">
@@ -787,7 +799,7 @@
   </div>
 
 <script>
-  const SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbymKgse5hq15u8ovHwQ03al88m978Hw9_pcVFDHQETn3mqWMCCA08qfi2e665GMr00B/exec";
+  const SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwcDOZ0EPfxstpyF4-QO6gL5i_Ibg73xDN1XOJL4BMlVldkf83_lNqaefy1kkSwXLy7Hg/exec";
   const PORTAL_LINK = "https://sites.google.com/view/engineeringcampus/diploma-attendance";
   const WHATSAPP_CHANNEL_LINK = "https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z";
   const YOUTUBE_CHANNEL_LINK = "https://youtube.com/@engineeringcampus-biharpoly?si=696JAxKFVkUNoAzR";
@@ -902,20 +914,44 @@
     { gradient: "linear-gradient(135deg, #064E3B 0%, #2563EB 55%, #D97706 100%)", borderBottom: "#1E3A8A", accentText: "#1D4ED8", solid: "#1D4ED8" }
   ];
 
+  const OTHERS_SCOPE_THEMES = [
+    { gradient: "linear-gradient(135deg, #0F172A 0%, #0284C7 100%)", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
+    { gradient: "linear-gradient(135deg, #4C0519 0%, #E11D48 100%)", borderBottom: "#881337", accentText: "#E11D48", solid: "#E11D48" },
+    { gradient: "linear-gradient(135deg, #14532D 0%, #65A30D 100%)", borderBottom: "#3F6212", accentText: "#4D7C0F", solid: "#4D7C0F" },
+    { gradient: "linear-gradient(135deg, #1E293B 0%, #B45309 100%)", borderBottom: "#78350F", accentText: "#B45309", solid: "#B45309" }
+  ];
+
   const DEFAULT_PORTAL_GRADIENT = "linear-gradient(145deg, #0F294A 0%, #1E40AF 65%, #0369A1 100%)";
 
+  function getEntryScope(item) {
+    const sc = String((item && item.attendanceScope) || "subject").trim().toLowerCase();
+    if (sc === "class") return "class";
+    if (sc === "others" || sc === "other") return "others";
+    return "subject";
+  }
+
   function isClassScopeEntry(item) {
-    return String((item && item.attendanceScope) || "subject").trim() === "class";
+    return getEntryScope(item) === "class";
+  }
+
+  function isOthersScopeEntry(item) {
+    return getEntryScope(item) === "others";
   }
 
   function getSubjectTheme(idxOrItem) {
-    if (idxOrItem && typeof idxOrItem === "object" && isClassScopeEntry(idxOrItem)) {
-      const cIdx = typeof idxOrItem.themeIdx === "number" ? idxOrItem.themeIdx : 0;
-      return CLASS_SCOPE_THEMES[Math.abs(cIdx) % CLASS_SCOPE_THEMES.length];
+    if (idxOrItem && typeof idxOrItem === "object") {
+      if (isOthersScopeEntry(idxOrItem)) {
+        const oIdx = typeof idxOrItem.themeIdx === "number" ? idxOrItem.themeIdx : 0;
+        return OTHERS_SCOPE_THEMES[Math.abs(oIdx) % OTHERS_SCOPE_THEMES.length];
+      }
+      if (isClassScopeEntry(idxOrItem)) {
+        const cIdx = typeof idxOrItem.themeIdx === "number" ? idxOrItem.themeIdx : 0;
+        return CLASS_SCOPE_THEMES[Math.abs(cIdx) % CLASS_SCOPE_THEMES.length];
+      }
+      const objIdx = typeof idxOrItem.themeIdx === "number" ? idxOrItem.themeIdx : 0;
+      return SUBJECT_THEMES[Math.abs(objIdx) % SUBJECT_THEMES.length];
     }
-    const idx = typeof idxOrItem === "number"
-      ? idxOrItem
-      : ((idxOrItem && typeof idxOrItem.themeIdx === "number") ? idxOrItem.themeIdx : 0);
+    const idx = typeof idxOrItem === "number" ? idxOrItem : 0;
     return SUBJECT_THEMES[Math.abs(idx) % SUBJECT_THEMES.length];
   }
 
@@ -935,9 +971,9 @@
     }
 
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const th = isClassScopeEntry(item)
-      ? getSubjectTheme(item)
-      : getSubjectTheme(typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx));
+    const th = getSubjectTheme(Object.assign({}, item, {
+      themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx)
+    }));
 
     headerBar.style.background = th.gradient;
     headerBar.style.borderBottom = `4px solid ${th.borderBottom}`;
@@ -1018,8 +1054,12 @@
   }
 
   function getEntryDisplayTitle(item) {
-    if (isClassScopeEntry(item)) {
+    const sc = getEntryScope(item);
+    if (sc === "class") {
       return formatBranchEnggSemLabel(item);
+    }
+    if (sc === "others") {
+      return String((item && (item.othersTitle || item.subjectName || item.title)) || "Others").trim() || "Others";
     }
     return String((item && (item.subjectName || item.title)) || "Subject").trim() || "Subject";
   }
@@ -1029,12 +1069,12 @@
   }
 
   function normalizeMarkingConfigClient(item) {
-    const isClass = isClassScopeEntry(item);
+    const isNonSubject = getEntryScope(item) !== "subject";
     const src = (item && item.markingConfig && typeof item.markingConfig === "object")
       ? item.markingConfig
       : {};
     const totalMarks = Math.max(1, Number(src.totalMarks || item.totalMarks || 10) || 10);
-    const enableMarks = isClass
+    const enableMarks = isNonSubject
       ? false
       : ((src.enableMarks !== undefined)
           ? Boolean(src.enableMarks)
@@ -1162,10 +1202,14 @@
   }
 
   function toggleAttendanceScopeMode() {
-    const isClass = document.getElementById("selAttendanceScope").value === "class";
-    document.getElementById("subjectSpecificFieldsWrap").style.display = isClass ? "none" : "block";
-    document.getElementById("inpSubjectCode").required = !isClass;
-    document.getElementById("inpSubjectName").required = !isClass;
+    const sc = document.getElementById("selAttendanceScope").value;
+    const isSubject = sc === "subject";
+    const isOthers = sc === "others";
+    document.getElementById("othersTitleWrap").style.display = isOthers ? "block" : "none";
+    document.getElementById("inpOthersTitle").required = isOthers;
+    document.getElementById("subjectSpecificFieldsWrap").style.display = isSubject ? "block" : "none";
+    document.getElementById("inpSubjectCode").required = isSubject;
+    document.getElementById("inpSubjectName").required = isSubject;
   }
 
   function parsePastedStudentLines(rawText) {
@@ -1262,6 +1306,10 @@
   };
 
   function getNextThemeIndexForScope(scope) {
+    if (scope === "others") {
+      const othersItems = store.entries.filter(x => isOthersScopeEntry(x) && !x.inTrash);
+      return othersItems.length;
+    }
     if (scope === "class") {
       const classItems = store.entries.filter(x => isClassScopeEntry(x) && !x.inTrash);
       return classItems.length;
@@ -1433,7 +1481,9 @@
     if (!canAdd || !list.length) { wrap.innerHTML = ""; return; }
 
     wrap.innerHTML = list.map((item, i) => {
-      const th = isClassScopeEntry(item) ? getSubjectTheme(item) : getSubjectTheme(typeof item.themeIdx === "number" ? item.themeIdx : i);
+      const th = getSubjectTheme(Object.assign({}, item, {
+        themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : i
+      }));
       const isOpen = store.expandedDrawerEntryId === item.id;
       return `
         <div class="drawer-sub-item" style="border:1.5px solid ${th.borderBottom};">
@@ -1556,9 +1606,10 @@
     } finally { btn.disabled = false; }
   }
 
-  function toggleOtherDesignation() { document.getElementById("otherDesignationWrap").style.display = document.getElementById("regDesignationSelect").value === "Other" ? "block" : "none"; }
-  function toggleOtherBranch() { document.getElementById("otherBranchWrap").style.display = document.getElementById("selBranch").value === "Other" ? "block" : "none"; }
-  function toggleOtherType() { document.getElementById("otherTypeWrap").style.display = document.getElementById("selType").value === "other" ? "block" : "none"; }
+  function toggleOtherDesignation() { document.getElementById("otherDesignationWrap").style.display = document.getElementById("regDesignationSelect").value === "Others" ? "block" : "none"; }
+  function toggleOtherBranch() { document.getElementById("otherBranchWrap").style.display = document.getElementById("selBranch").value === "Others" ? "block" : "none"; }
+  function toggleOtherSemester() { document.getElementById("otherSemesterWrap").style.display = document.getElementById("selSemester").value === "Others" ? "block" : "none"; }
+  function toggleOtherType() { document.getElementById("otherTypeWrap").style.display = document.getElementById("selType").value === "others" ? "block" : "none"; }
 
   async function handleRegister(e) {
     e.preventDefault();
@@ -1568,7 +1619,7 @@
     const mobile = document.getElementById("regMobileInput").value.trim();
     const email = document.getElementById("regEmailInput").value.trim().toLowerCase();
     let designation = document.getElementById("regDesignationSelect").value;
-    if (designation === "Other") designation = document.getElementById("regOtherDesignationInput").value.trim() || "Other";
+    if (designation === "Others") designation = document.getElementById("regOtherDesignationInput").value.trim() || "Others";
     const password = document.getElementById("regPassInput").value;
     const confirmPassword = document.getElementById("regConfirmPassInput").value;
     if (password !== confirmPassword) { msg.style.color = "#DC4545"; msg.innerText = "Passwords do not match."; return; }
@@ -1625,13 +1676,19 @@
 
   function hydrateEntriesList(rawList) {
     return (rawList || []).map((x, i) => {
-      const scope = String(x.attendanceScope || "subject").trim() === "class" ? "class" : "subject";
+      const scope = getEntryScope(x);
       const seeded = seedDefaultSundaysAndHolidays(x.records || {}, x.startDate, x.endDate);
       const cfg = normalizeMarkingConfigClient(Object.assign({}, x, { attendanceScope: scope }));
       const defaultPerf = (cfg.perfLevels && cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent";
-      const dispTitle = scope === "class" ? formatBranchEnggSemLabel(x) : (x.subjectName || x.title || "Subject");
+      const othersTitle = scope === "others"
+        ? String(x.othersTitle || x.subjectName || x.title || "Others").trim() || "Others"
+        : "";
+      const dispTitle = scope === "class"
+        ? formatBranchEnggSemLabel(x)
+        : (scope === "others" ? othersTitle : (x.subjectName || x.title || "Subject"));
       return Object.assign({}, x, {
-        attendanceScope: scope, subjectName: dispTitle, createdAtMs: x.createdAtMs || Date.now(),
+        attendanceScope: scope, othersTitle: othersTitle, subjectName: dispTitle,
+        createdAtMs: x.createdAtMs || Date.now(),
         themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i, markingConfig: cfg, records: seeded,
         students: (x.students || []).map(st => Object.assign({}, st, {
           performance: String(st.performance || defaultPerf).trim() || defaultPerf,
@@ -1756,9 +1813,10 @@
   }
 
   function fillFormFromEntry(item) {
-    const scope = isClassScopeEntry(item) ? "class" : "subject";
+    const scope = getEntryScope(item);
     document.getElementById("selAttendanceScope").value = scope;
     toggleAttendanceScopeMode();
+    document.getElementById("inpOthersTitle").value = scope === "others" ? (item.othersTitle || item.subjectName || "") : "";
     document.getElementById("inpCollegeCode").value = item.collegeCode || "";
     document.getElementById("inpCollegeName").value = item.collegeName || "";
 
@@ -1768,14 +1826,25 @@
       document.getElementById("otherBranchWrap").style.display = "none";
       document.getElementById("inpOtherBranch").value = "";
     } else {
-      document.getElementById("selBranch").value = "Other";
+      document.getElementById("selBranch").value = "Others";
       document.getElementById("otherBranchWrap").style.display = "block";
       document.getElementById("inpOtherBranch").value = item.branch || "";
     }
 
-    document.getElementById("selSemester").value = formatSem(item.semester);
+    const formattedSem = formatSem(item.semester);
+    const knownSems = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+    if (knownSems.includes(formattedSem)) {
+      document.getElementById("selSemester").value = formattedSem;
+      document.getElementById("otherSemesterWrap").style.display = "none";
+      document.getElementById("inpOtherSemester").value = "";
+    } else {
+      document.getElementById("selSemester").value = "Others";
+      document.getElementById("otherSemesterWrap").style.display = "block";
+      document.getElementById("inpOtherSemester").value = item.semester || "";
+    }
+
     document.getElementById("inpSubjectCode").value = item.subjectCode || "";
-    document.getElementById("inpSubjectName").value = scope === "class" ? "" : (item.subjectName || "");
+    document.getElementById("inpSubjectName").value = scope === "subject" ? (item.subjectName || "") : "";
 
     if (item.typeLabel === "Theory") {
       document.getElementById("selType").value = "theory";
@@ -1786,7 +1855,7 @@
       document.getElementById("otherTypeWrap").style.display = "none";
       document.getElementById("inpOtherType").value = "";
     } else {
-      document.getElementById("selType").value = "other";
+      document.getElementById("selType").value = "others";
       document.getElementById("otherTypeWrap").style.display = "block";
       document.getElementById("inpOtherType").value = item.typeLabel || "";
     }
@@ -1817,6 +1886,7 @@
     toggleAttendanceScopeMode();
     loadMarkingConfigIntoForm({});
     document.getElementById("otherBranchWrap").style.display = "none";
+    document.getElementById("otherSemesterWrap").style.display = "none";
     document.getElementById("otherTypeWrap").style.display = "none";
     const now = new Date();
     document.getElementById("inpStartDate").value = toIso(new Date(now.getFullYear(), now.getMonth(), 1));
@@ -1839,15 +1909,16 @@
   async function copyEntryIndependent(entryId) {
     const src = store.entries.find(x => x.id === entryId);
     if (!src || !store.currentUser) return;
+    const scope = getEntryScope(src);
     const clonedStudents = (src.students || []).map(st => ({
       rollNo: st.rollNo, name: st.name, mobile: st.mobile, email: st.email,
       performance: st.performance || "Excellent", manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
     }));
-    const nextTheme = isClassScopeEntry(src) ? getNextThemeIndexForScope("class") : store.entries.length;
+    const nextTheme = getNextThemeIndexForScope(scope);
     const newId = `${src.uniqueId}_${Date.now().toString().slice(-4)}`;
     const clonedEntry = {
       id: newId, userId: store.currentUser.id, themeIdx: nextTheme, inTrash: false, createdAtMs: Date.now(),
-      attendanceScope: isClassScopeEntry(src) ? "class" : "subject",
+      attendanceScope: scope, othersTitle: src.othersTitle || "",
       uniqueId: src.uniqueId, collegeCode: src.collegeCode, collegeName: src.collegeName,
       branch: src.branch, semester: src.semester, subjectCode: src.subjectCode,
       subjectName: `${src.subjectName} Copy`, typeLabel: src.typeLabel, sessionText: src.sessionText,
@@ -1950,23 +2021,30 @@
     const msg = document.getElementById("addEntryMsg");
     const btn = document.getElementById("saveEntryBtn");
 
-    const attendanceScope = document.getElementById("selAttendanceScope").value === "class" ? "class" : "subject";
+    const rawScope = document.getElementById("selAttendanceScope").value;
+    const attendanceScope = rawScope === "class" ? "class" : (rawScope === "others" ? "others" : "subject");
     const isClass = attendanceScope === "class";
+    const isOthers = attendanceScope === "others";
+    const isSubject = attendanceScope === "subject";
 
+    const othersTitle = isOthers ? (document.getElementById("inpOthersTitle").value.trim() || "Others") : "";
     const collegeCode = document.getElementById("inpCollegeCode").value.trim();
     const collegeName = document.getElementById("inpCollegeName").value.trim();
     let branch = document.getElementById("selBranch").value;
-    if (branch === "Other") branch = document.getElementById("inpOtherBranch").value.trim() || "Other";
-    const semester = formatSem(document.getElementById("selSemester").value);
+    if (branch === "Others") branch = document.getElementById("inpOtherBranch").value.trim() || "Others";
 
-    const subjectCode = isClass ? "" : document.getElementById("inpSubjectCode").value.trim();
+    let semester = document.getElementById("selSemester").value;
+    if (semester === "Others") semester = document.getElementById("inpOtherSemester").value.trim() || "Others";
+    else semester = formatSem(semester);
+
+    const subjectCode = isSubject ? document.getElementById("inpSubjectCode").value.trim() : "";
     const rawSubjectName = document.getElementById("inpSubjectName").value.trim();
 
     const typeChoice = document.getElementById("selType").value;
-    let typeDigit = "1", typeLabel = isClass ? "Class" : "Theory";
-    if (!isClass) {
+    let typeDigit = "1", typeLabel = isClass ? "Class" : (isOthers ? "Others" : "Theory");
+    if (isSubject) {
       if (typeChoice === "lab") { typeDigit = "2"; typeLabel = "Lab"; }
-      else if (typeChoice === "other") { typeDigit = "3"; typeLabel = document.getElementById("inpOtherType").value.trim() || "Other"; }
+      else if (typeChoice === "others") { typeDigit = "3"; typeLabel = document.getElementById("inpOtherType").value.trim() || "Others"; }
     }
 
     const sYear = document.getElementById("selSessionStart").value;
@@ -1978,13 +2056,17 @@
     const aYearEnd = document.getElementById("selAcademicEnd").value;
     const academicSession = `${aYearStart} - ${aYearEnd}`;
 
-    const subjectName = isClass ? formatBranchEnggSemLabel({ branch, semester }) : rawSubjectName;
+    const subjectName = isClass
+      ? formatBranchEnggSemLabel({ branch, semester })
+      : (isOthers ? othersTitle : rawSubjectName);
     const cleanColl = (collegeCode || "113").replace(/[^A-Za-z0-9]/g, "");
-    const cleanSub = subjectCode.replace(/[^A-Za-z0-9]/g, "");
-    const uniqueId = isClass ? buildAutoClassUniqueId({ collegeCode, branch, semester, sessionText }) : `${cleanColl}${cleanSub}${sessionCode}${typeDigit}`;
+    const cleanSub = (isOthers ? othersTitle : subjectCode).replace(/[^A-Za-z0-9]/g, "");
+    const uniqueId = isClass
+      ? buildAutoClassUniqueId({ collegeCode, branch, semester, sessionText })
+      : `${cleanColl}${cleanSub}${sessionCode}${isOthers ? "4" : typeDigit}`;
 
-    const markingConfig = isClass
-      ? normalizeMarkingConfigClient({ attendanceScope: "class", enableMarks: false })
+    const markingConfig = !isSubject
+      ? normalizeMarkingConfigClient({ attendanceScope, enableMarks: false })
       : {
           enableMarks: document.getElementById("selEnableMarks").value === "yes",
           totalMarks: Math.max(1, parseInt(document.getElementById("inpTotalMarks").value, 10) || 10),
@@ -2024,7 +2106,7 @@
     const finalEntry = {
       id: existingItem ? existingItem.id : (uniqueId + "_" + Date.now().toString().slice(-4)),
       userId: store.currentUser.id, themeIdx: nextThemeIdx, inTrash: false, createdAtMs: createdAtMs,
-      attendanceScope, uniqueId, collegeCode, collegeName, branch, semester, subjectCode, subjectName,
+      attendanceScope, othersTitle, uniqueId, collegeCode, collegeName, branch, semester, subjectCode, subjectName,
       typeLabel, sessionText, academicSession, startDate, endDate, markingConfig, students, records: mergedRecords
     };
 
@@ -2046,6 +2128,7 @@
       toggleAttendanceScopeMode();
       loadMarkingConfigIntoForm({});
       document.getElementById("otherBranchWrap").style.display = "none";
+      document.getElementById("otherSemesterWrap").style.display = "none";
       document.getElementById("otherTypeWrap").style.display = "none";
       document.getElementById("pastPeriodNote").style.display = "none";
       msg.innerText = "";
@@ -2074,7 +2157,9 @@
     }
 
     wrap.innerHTML = list.map((item, i) => {
-      const th = isClassScopeEntry(item) ? getSubjectTheme(item) : getSubjectTheme(typeof item.themeIdx === "number" ? item.themeIdx : i);
+      const th = getSubjectTheme(Object.assign({}, item, {
+        themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : i
+      }));
       return `
         <div class="item-row-card" style="background:${th.gradient};border-bottom:3px solid ${th.borderBottom};">
           <div class="item-row-title">${esc(getEntryDisplayTitle(item))}</div>
@@ -2290,7 +2375,8 @@
     else if (mode === "Class Not Held") document.getElementById("quickReasonInput").value = (sp && sp.type === "Class Not Held") ? (sp.note || "") : "";
     else if (mode === "present_rolls") {
       if (existingRec && !sp && item && Array.isArray(item.students)) {
-        document.getElementById("commaRollsPageInput").value = item.students.filter(st => existingRec[st.rollNo] === "P").map(st => String(st.rollNo)).join(", ");
+        const presentRolls = item.students.filter(st => existingRec[st.rollNo] === "P").map(st => String(st.rollNo));
+        document.getElementById("commaRollsPageInput").value = (item.students.length > 0 && presentRolls.length === item.students.length) ? "all" : presentRolls.join(", ");
       } else { document.getElementById("commaRollsPageInput").value = ""; }
     }
   }
@@ -2353,10 +2439,13 @@
 
     item.records = item.records || {};
     if (mode === "present_rolls") {
-      const raw = document.getElementById("commaRollsPageInput").value || "";
+      const raw = String(document.getElementById("commaRollsPageInput").value || "").trim();
+      const isAll = raw.toLowerCase() === "all";
       const presentSet = new Set(raw.split(",").map(x => x.trim()).filter(Boolean));
       if (!item.records[dt] || getSpecialDay(item.records[dt])) item.records[dt] = {};
-      item.students.forEach(st => { item.records[dt][st.rollNo] = presentSet.has(String(st.rollNo).trim()) ? "P" : "A"; });
+      item.students.forEach(st => {
+        item.records[dt][st.rollNo] = (isAll || presentSet.has(String(st.rollNo).trim())) ? "P" : "A";
+      });
     } else if (mode === "Holiday") {
       const hName = document.getElementById("quickHolidayNameInput").value.trim();
       if (!hName) { msg.style.color = "#DC4545"; msg.innerText = "Holiday name required."; return; }
@@ -2374,10 +2463,10 @@
     document.getElementById("threeDotMenu").classList.remove("open");
     store.emailDispatchMode = mode || "pdf";
     const item = getActiveEntry();
-    const isClass = isClassScopeEntry(item);
+    const isSubject = getEntryScope(item) === "subject";
     document.getElementById("emailReportViewTitle").innerText =
       store.emailDispatchMode === "sheet" ? "Send Sheet to Email" : "Send PDF to Email";
-    document.getElementById("pdfIncludeOptionsWrap").style.display = (store.emailDispatchMode === "pdf" && !isClass) ? "block" : "none";
+    document.getElementById("pdfIncludeOptionsWrap").style.display = (store.emailDispatchMode === "pdf" && isSubject) ? "block" : "none";
     document.getElementById("emailDispatchStatus").innerText = "";
     if (item) {
       document.getElementById("repStartDate").value = item.startDate || toIso(new Date());
@@ -2443,8 +2532,12 @@
     const semText = formatSem(item.semester);
     const maskedMail = store.currentUser ? maskEmail(store.currentUser.email) : "";
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const th = isClassScopeEntry(item) ? getSubjectTheme(item) : getSubjectTheme(typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx));
-    const isClass = isClassScopeEntry(item);
+    const th = getSubjectTheme(Object.assign({}, item, {
+      themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx)
+    }));
+    const scope = getEntryScope(item);
+    const isClass = scope === "class";
+    const isOthers = scope === "others";
     const dispTitle = getEntryDisplayTitle(item);
     const totalStudents = (item.students || []).length;
     const conductedDates = getConductedDatesList(item, dates);
@@ -2455,8 +2548,8 @@
     const collegeFontPx = getDynamicCollegeFontSize(item.collegeName);
     const cfg = normalizeMarkingConfigClient(item);
     const incOpt = document.getElementById("emailIncludeSelect").value || "both";
-    const showPerf = !isClass && cfg.enableMarks && cfg.mode === "both" && (incOpt === "performance" || incOpt === "both");
-    const showMarks = !isClass && cfg.enableMarks && (incOpt === "marks" || incOpt === "both");
+    const showPerf = !isClass && !isOthers && cfg.enableMarks && cfg.mode === "both" && (incOpt === "performance" || incOpt === "both");
+    const showMarks = !isClass && !isOthers && cfg.enableMarks && (incOpt === "marks" || incOpt === "both");
 
     const extraHead = []
       .concat(showPerf ? [`<th style="padding:6px 5px;border:1px solid #ffffff;">Performance</th>`] : [])
@@ -2471,7 +2564,7 @@
       const is100 = tot > 0 && a === 0 && p === tot;
       const perf = st.performance || ((cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent");
       const marks = computeMarks(pct, perf, item, st.manualMarks);
-      const rowBg = is100 ? "background:#bbf7d0;color:#14532d;font-weight:800;" : "background:#ffffff;color:#0F294A;";
+      const rowBg = is100 ? "background:#FEF08A;color:#111827;font-weight:800;" : "background:#ffffff;color:#0F294A;";
       const extraTd = []
         .concat(showPerf ? [`<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${esc(perf)}</td>`] : [])
         .concat(showMarks ? [`<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;font-weight:900;">${esc(marks)}</td>`] : [])
@@ -2492,9 +2585,13 @@
       `;
     }).join("");
 
+    const titleLine = isOthers
+      ? `<strong>Title:</strong> ${esc(dispTitle)}`
+      : `<strong>Subject:</strong> ${esc(dispTitle)} (${esc(item.subjectCode)})`;
+
     const rightLines = (isClass
       ? [`<strong>Semester:</strong> ${esc(semText)}`, `<strong>Total Students:</strong> ${totalStudents}`, `<strong>Generated On:</strong> ${esc(generatedAt)}`]
-      : [`<strong>Subject:</strong> ${esc(dispTitle)} (${esc(item.subjectCode)})`, `<strong>Semester:</strong> ${esc(semText)}`, `<strong>Total Students:</strong> ${totalStudents}`, `<strong>Generated On:</strong> ${esc(generatedAt)}`]
+      : [titleLine, `<strong>Semester:</strong> ${esc(semText)}`, `<strong>Total Students:</strong> ${totalStudents}`, `<strong>Generated On:</strong> ${esc(generatedAt)}`]
     ).map(line => `<tr><td style="padding:1px 0;text-align:left;overflow-wrap:anywhere;">${line}</td></tr>`).join("");
 
     return `
@@ -2628,8 +2725,10 @@
     const item = getActiveEntry();
     if (!item) return;
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const th = isClassScopeEntry(item) ? getSubjectTheme(item) : getSubjectTheme(typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx));
-    const isClass = isClassScopeEntry(item);
+    const th = getSubjectTheme(Object.assign({}, item, {
+      themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx)
+    }));
+    const isSubject = getEntryScope(item) === "subject";
     const cfg = normalizeMarkingConfigClient(item);
 
     const headerEl = document.getElementById("sheetColorfulHeader");
@@ -2653,8 +2752,8 @@
     dates.forEach(iso => { const sp = getSpecialDay(item.records && item.records[iso]); if (sp) specialDayCols[iso] = formatSpecialLabel(sp); });
 
     const rowCount = item.students.length;
-    const showPerfCol = !isClass && cfg.enableMarks && cfg.mode === "both";
-    const showMarksCol = !isClass && cfg.enableMarks;
+    const showPerfCol = isSubject && cfg.enableMarks && cfg.mode === "both";
+    const showMarksCol = isSubject && cfg.enableMarks;
 
     const bodyRows = item.students.map((st, idx) => {
       let presentDays = 0, absentDays = 0;
