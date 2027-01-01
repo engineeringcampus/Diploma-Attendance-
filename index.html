@@ -2943,4 +2943,373 @@
     setView("view-email-report", true);
   }
 
-  function toggleCustomPeriodRange()
+  function toggleCustomPeriodRange() {
+    document.getElementById("customPeriodRangeWrap").style.display = document.getElementById("reportRangeSelect").value === "custom_range" ? "block" : "none";
+    renderReportPreview();
+  }
+
+  function computeMarks(pct, perfLabel, item, manualScore) {
+    const cfg = normalizeMarkingConfigClient(item || {});
+    if (!cfg.enableMarks) return "-";
+    if (cfg.mode === "manual") {
+      const val = manualScore !== undefined && manualScore !== null && String(manualScore).trim() !== ""
+        ? Math.max(0, Math.min(cfg.totalMarks, Number(manualScore) || 0)) : 0;
+      return String(val);
+    }
+    const sortedSlabs = cfg.slabs.slice().sort((a, b) => Number(b.minPct || 0) - Number(a.minPct || 0));
+    let matchedSlab = sortedSlabs[sortedSlabs.length - 1];
+    for (let i = 0; i < sortedSlabs.length; i++) {
+      if (pct >= Number(sortedSlabs[i].minPct || 0)) { matchedSlab = sortedSlabs[i]; break; }
+    }
+    const attMarks = matchedSlab ? Number(matchedSlab.marks || 0) : 0;
+    if (cfg.mode === "attendance") return String(Math.max(0, Math.min(cfg.totalMarks, attMarks)));
+    const pName = String(perfLabel || "").trim();
+    const matchedPerf = cfg.perfLevels.find(pl => pl.name.toLowerCase() === pName.toLowerCase()) || cfg.perfLevels[0];
+    const perfMarks = matchedPerf ? Number(matchedPerf.marks || 0) : 0;
+    return String(Math.max(0, Math.min(cfg.totalMarks, attMarks + perfMarks)));
+  }
+
+  function getSelectedReportDates(item) {
+    if (document.getElementById("reportRangeSelect").value === "custom_range") {
+      return collectSheetDates(item, document.getElementById("repStartDate").value || item.startDate, document.getElementById("repEndDate").value || item.endDate);
+    }
+    const todayIso = toIso(new Date());
+    const recorded = Object.keys(item.records || {}).filter(dt => dt <= todayIso).sort();
+    return recorded.length ? recorded : [todayIso];
+  }
+
+  function getConductedDatesList(item, dates) {
+    const list = item.students || [];
+    return dates.filter(iso => {
+      const rec = item.records && item.records[iso];
+      if (!rec || getSpecialDay(rec)) return false;
+      return list.some(st => getMarkStatus(rec, st.rollNo) === "P");
+    });
+  }
+
+  function formatPeriodRangeText(dates) {
+    if (!Array.isArray(dates) || dates.length === 0) return "-";
+    const sorted = dates.slice().sort();
+    return sorted.length === 1 ? sorted[0] : `${sorted[0]} to ${sorted[sorted.length - 1]}`;
+  }
+
+  function formatGeneratedTimestamp() { return new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }); }
+
+  function buildColourfulPreviewHtml(item, dates) {
+    const semText = formatSem(item.semester);
+    const maskedMail = store.currentUser ? maskEmail(store.currentUser.email) : "";
+    const entryIdx = store.entries.findIndex(x => x.id === item.id);
+    const th = getSubjectTheme(Object.assign({}, item, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx) }));
+    const scope = getEntryScope(item);
+    const isClass = scope === "class";
+    const isOthers = scope === "others";
+    const isSingleDay = Array.isArray(dates) && dates.length === 1;
+    const singleIso = isSingleDay ? dates[0] : "";
+    const dispTitle = getEntryDisplayTitle(item);
+    const totalStudents = (item.students || []).length;
+    const conductedDates = getConductedDatesList(item, dates);
+    const totalConducted = conductedDates.length;
+    const periodText = formatPeriodRangeText(dates);
+    const generatedAt = formatGeneratedTimestamp();
+    const collegeFontPx = getDynamicCollegeFontSize(item.collegeName);
+    const cfg = normalizeMarkingConfigClient(item);
+    const incOpt = document.getElementById("emailIncludeSelect").value || "both";
+    const showPerf = !isClass && !isOthers && !isSingleDay && cfg.enableMarks && cfg.mode === "both" && (incOpt === "performance" || incOpt === "both");
+    const showMarks = !isClass && !isOthers && !isSingleDay && cfg.enableMarks && (incOpt === "marks" || incOpt === "both");
+    const visFields = getVisibleStudentFields(item);
+
+    const extraHead = isSingleDay
+      ? [`<th style="padding:6px 5px;border:1px solid #ffffff;">${esc(singleIso)}</th>`]
+      : [
+          `<th style="padding:6px 5px;border:1px solid #ffffff;">Total Classes</th>`,
+          `<th style="padding:6px 5px;border:1px solid #ffffff;">Present</th>`,
+          `<th style="padding:6px 5px;border:1px solid #ffffff;">Absent</th>`,
+          `<th style="padding:6px 5px;border:1px solid #ffffff;">%</th>`
+        ]
+          .concat(showPerf ? [`<th style="padding:6px 5px;border:1px solid #ffffff;">Performance</th>`] : [])
+          .concat(showMarks ? [`<th style="padding:6px 5px;border:1px solid #ffffff;">Marks (${cfg.totalMarks})</th>`] : []);
+
+    const rowsHtml = item.students.map(st => {
+      let p = 0, a = 0;
+      conductedDates.forEach(iso => { const rec = item.records && item.records[iso]; if (rec && getMarkStatus(rec, st.rollNo) === "P") p++; else a++; });
+      const tot = conductedDates.length;
+      const pct = tot > 0 ? (p / tot) * 100 : 0;
+      const is100 = !isSingleDay && tot > 0 && a === 0 && p === tot;
+      const perf = st.performance || ((cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent");
+      const marks = computeMarks(pct, perf, item, st.manualMarks);
+      const rowBg = is100 ? "background:#FEF08A;color:#0F294A;font-weight:900;" : "background:#ffffff;color:#0F294A;";
+
+      const fieldCells = visFields.map(f => {
+        const align = f.key === "name" || f.key === "email" ? "left" : "center";
+        return `<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:${align};">${esc(getStudentFieldValue(st, f.key))}</td>`;
+      }).join("");
+
+      const extraTd = isSingleDay
+        ? [`<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;font-weight:900;">${esc(getMarkStatus(item.records && item.records[singleIso], st.rollNo))}</td>`]
+        : [
+            `<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${tot}</td>`,
+            `<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${p}</td>`,
+            `<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${a}</td>`,
+            `<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${pct.toFixed(1)}%</td>`
+          ]
+            .concat(showPerf ? [`<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;">${esc(perf)}</td>`] : [])
+            .concat(showMarks ? [`<td style="padding:6px 5px;border:1px solid #cbd5e1;text-align:center;font-weight:900;">${esc(marks)}</td>`] : []);
+
+      return `<tr style="${rowBg}">${fieldCells}${extraTd.join("")}</tr>`;
+    }).join("");
+
+    const leftConductedLine = isSingleDay ? "" : `<div><strong>Total Conducted Classes:</strong> ${totalConducted}</div>`;
+    const titleOrSubLine = isOthers
+      ? `<strong>Title:</strong> ${esc(dispTitle)}`
+      : (isClass ? `<strong>Class:</strong> ${esc(dispTitle)}` : `<strong>Subject:</strong> ${esc(dispTitle)} (${esc(item.subjectCode)})`);
+
+    const rightLines = [
+      titleOrSubLine,
+      `<strong>Semester:</strong> ${esc(semText)}`,
+      `<strong>Total Students:</strong> ${totalStudents}`,
+      `<strong>Generated On:</strong> ${esc(generatedAt)}`
+    ].map(line => `<tr><td style="padding:1px 0;text-align:left;overflow-wrap:anywhere;">${line}</td></tr>`).join("");
+
+    return `
+      <div class="preview-hero-card" style="background:${th.gradient};border-bottom:3px solid ${th.borderBottom};">
+        <div class="preview-college-title" style="font-size:${collegeFontPx}px;">${esc(item.collegeName)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:6px;">
+          <div style="width:48%;min-width:0;text-align:left;line-height:1.55;font-size:11.5px;color:#ffffff;overflow-wrap:anywhere;">
+            <div><strong>User ID:</strong> ${esc(item.uniqueId)}</div>
+            <div><strong>Branch:</strong> ${esc(item.branch)}</div>
+            ${leftConductedLine}
+            <div><strong>Period:</strong> ${esc(periodText)}</div>
+          </div>
+          <div style="width:52%;min-width:0;text-align:right;line-height:1.55;font-size:11.5px;color:#FACC15;">
+            <table style="border-collapse:collapse;margin-left:auto;max-width:100%;font-size:11.5px;color:#FACC15;">
+              <tbody>${rightLines}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="preview-meta-white" style="margin-top:6px;">Email: ${esc(maskedMail)}</div>
+      </div>
+      <div class="table-wrap">
+        <table style="width:100%;border-collapse:collapse;font-size:11px;background:#ffffff;color:#0F294A;">
+          <thead>
+            <tr style="background:${th.solid};color:#ffffff;">
+              ${visFields.map(f => `<th style="padding:6px 5px;border:1px solid #ffffff;">${esc(f.label)}</th>`).join("")}
+              ${extraHead.join("")}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderReportPreview() {
+    const item = getActiveEntry();
+    const box = document.getElementById("emailReportPreview");
+    if (!item) return;
+    box.innerHTML = buildColourfulPreviewHtml(item, getSelectedReportDates(item));
+  }
+
+  async function dispatchEmailAction() {
+    const item = getActiveEntry();
+    if (!item || !store.currentUser) return;
+    const btn = document.getElementById("dispatchEmailBtn");
+    const statusEl = document.getElementById("emailDispatchStatus");
+    const rangeMode = document.getElementById("reportRangeSelect").value;
+    const emailIncludeOption = document.getElementById("emailIncludeSelect").value || "both";
+    const dates = getSelectedReportDates(item);
+
+    btn.disabled = true; statusEl.style.color = "#1E40AF";
+    statusEl.innerText = store.emailDispatchMode === "sheet" ? "Generating and sending Sheet..." : "Generating and sending PDF...";
+    try {
+      const res = await apiCall({
+        action: "send_email_export", mode: store.emailDispatchMode || "pdf", rangeMode, emailIncludeOption,
+        toEmail: store.currentUser.email, userName: store.currentUser.name || "", entry: item, dates,
+        links: { portal: PORTAL_LINK, whatsapp: WHATSAPP_CHANNEL_LINK, youtube: YOUTUBE_CHANNEL_LINK }
+      });
+      if (res && res.ok) {
+        statusEl.style.color = "#15803D";
+        statusEl.innerText = store.emailDispatchMode === "sheet" ? "Sheet sent to email." : "PDF sent to email.";
+      } else {
+        statusEl.style.color = "#DC4545";
+        statusEl.innerText = (res && res.error) || "Could not send.";
+      }
+    } catch (e) {
+      statusEl.style.color = "#DC4545";
+      statusEl.innerText = "Connection error: " + (e && e.message ? e.message : "");
+    } finally { btn.disabled = false; }
+  }
+
+  async function syncEntrySilent(item) {
+    if (!item || !store.currentUser) return;
+    const sentAtChangeCount = item._changeSeq || 0;
+    try {
+      const res = await apiCall({
+        action: "save_entry", userId: store.currentUser.id, userName: store.currentUser.name,
+        userEmail: store.currentUser.email, userMobile: store.currentUser.mobile,
+        designation: store.currentUser.designation, entry: item
+      });
+      if (res && res.ok && res.entry) {
+        const currentLocal = store.entries.find(x => x.id === item.id) || store.deletedEntries.find(x => x.id === item.id);
+        if (currentLocal && (currentLocal._changeSeq || 0) !== sentAtChangeCount) return;
+        const merged = Object.assign({}, res.entry, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : 0, inTrash: Boolean(item.inTrash), _changeSeq: sentAtChangeCount });
+        if (merged.inTrash) {
+          store.entries = store.entries.filter(x => x.id !== item.id);
+          store.deletedEntries = store.deletedEntries.filter(x => x.id !== item.id).concat(merged);
+        } else {
+          store.deletedEntries = store.deletedEntries.filter(x => x.id !== item.id);
+          store.entries = store.entries.map(x => x.id === item.id ? merged : x);
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function toggleCellMark(iso, rollNo) {
+    if (isStudentUser(store.currentUser)) return;
+    const item = getActiveEntry();
+    if (!item || isDateDisabledForMarking(iso, item)) return;
+    if (!item.records[iso] || getSpecialDay(item.records[iso])) item.records[iso] = {};
+    const curStatus = getMarkStatus(item.records[iso], rollNo);
+    const nextStatus = curStatus === "P" ? "A" : "P";
+    setStudentMarkEntry(item.records[iso], rollNo, nextStatus, "manual");
+    if (nextStatus === "P") recordFirstPresentIfNeeded(item, iso);
+    item._changeSeq = (item._changeSeq || 0) + 1;
+    renderGoogleSheet(); await syncEntrySilent(item);
+  }
+
+  async function updatePerf(stIndex, perfLabel) {
+    if (isStudentUser(store.currentUser)) return;
+    const item = getActiveEntry();
+    if (!item || !item.students[stIndex]) return;
+    item.students[stIndex].performance = perfLabel;
+    item._changeSeq = (item._changeSeq || 0) + 1;
+    renderGoogleSheet(); await syncEntrySilent(item);
+  }
+
+  async function updateManualMarks(stIndex, val) {
+    if (isStudentUser(store.currentUser)) return;
+    const item = getActiveEntry();
+    if (!item || !item.students[stIndex]) return;
+    const cfg = normalizeMarkingConfigClient(item);
+    item.students[stIndex].manualMarks = String(Math.max(0, Math.min(cfg.totalMarks, Number(val) || 0)));
+    item._changeSeq = (item._changeSeq || 0) + 1;
+    renderGoogleSheet(); await syncEntrySilent(item);
+  }
+
+  function renderGoogleSheet() {
+    const item = getActiveEntry();
+    if (!item) return;
+    const entryIdx = store.entries.findIndex(x => x.id === item.id);
+    const th = getSubjectTheme(Object.assign({}, item, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : Math.max(0, entryIdx) }));
+    const scope = getEntryScope(item);
+    const isSpecialScope = scope === "class" || scope === "others";
+    const cfg = normalizeMarkingConfigClient(item);
+    const isStudent = isStudentUser(store.currentUser);
+    const visFields = getVisibleStudentFields(item);
+
+    document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-flex";
+    document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-flex";
+
+    const headerEl = document.getElementById("sheetColorfulHeader");
+    headerEl.style.background = th.gradient;
+    headerEl.style.borderBottom = `3px solid ${th.borderBottom}`;
+    document.getElementById("sheetTitleLine").innerText = getEntryDisplayTitle(item);
+    document.getElementById("sheetUserIdLine").innerText = `User ID: ${item.uniqueId}`;
+
+    const dates = collectSheetDates(item);
+    const conductedDates = getConductedDatesList(item, dates);
+    const todayIso = toIso(new Date());
+    const activeDayIso = store.selectedDate || (dates.includes(todayIso) ? todayIso : (dates[0] || todayIso));
+
+    const dateColsHead = dates.map(iso => {
+      const dObj = fromIso(iso);
+      const isAct = iso === activeDayIso;
+      return `<th data-active-day="${isAct ? '1' : ''}" style="${isAct ? 'background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#ffffff;' : `background:${th.solid};`}">${DOW_SHORT[dObj.getDay()]}<br>${dObj.getDate()} ${MON_SHORT[dObj.getMonth()]}</th>`;
+    }).join("");
+
+    const specialDayCols = {};
+    dates.forEach(iso => { const sp = getSpecialDay(item.records && item.records[iso]); if (sp) specialDayCols[iso] = formatSpecialLabel(sp); });
+
+    const rowCount = item.students.length;
+    const showPerfCol = !isSpecialScope && !isStudent && cfg.enableMarks && cfg.mode === "both";
+    const showMarksCol = !isSpecialScope && !isStudent && cfg.enableMarks;
+
+    const bodyRows = item.students.map((st, idx) => {
+      let presentDays = 0, absentDays = 0;
+      conductedDates.forEach(iso => { const recMap = item.records && item.records[iso]; if (recMap && getMarkStatus(recMap, st.rollNo) === "P") presentDays++; else absentDays++; });
+
+      const fieldCells = visFields.map((f, fIdx) => {
+        const val = getStudentFieldValue(st, f.key);
+        if (fIdx === 0) return `<td class="sticky-roll">${esc(val)}</td>`;
+        if (fIdx === 1) return `<td class="sticky-name">${esc(val)}</td>`;
+        return `<td>${esc(val)}</td>`;
+      }).join("");
+
+      const dayCells = dates.map(iso => {
+        if (specialDayCols[iso] !== undefined) {
+          return idx === 0 ? `<td rowspan="${rowCount}" class="special-vert-cell">${esc(specialDayCols[iso])}</td>` : "";
+        }
+        const recMap = item.records && item.records[iso];
+        const statusVal = getMarkStatus(recMap, st.rollNo);
+        const sourceVal = getMarkSource(recMap, st.rollNo);
+        const btnCls = statusVal === "P" ? (sourceVal === "qr" ? "pa-p-qr" : "pa-p-manual") : "pa-a";
+        return `<td><button type="button" class="pa-btn ${btnCls}" onclick="toggleCellMark('${iso}', '${esc(st.rollNo)}')">${statusVal}</button></td>`;
+      }).join("");
+
+      const conducted = conductedDates.length;
+      const pct = conducted > 0 ? (presentDays / conducted) * 100 : 0;
+      const is100Percent = conducted > 0 && absentDays === 0 && presentDays === conducted;
+      const perf = st.performance || ((cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent");
+      const marks = computeMarks(pct, perf, item, st.manualMarks);
+
+      const perfSelect = cfg.perfLevels.map(pl => `<option value="${esc(pl.name)}" ${perf === pl.name ? 'selected' : ''}>${esc(pl.name)}</option>`).join("");
+      const perfTd = showPerfCol ? `<td><select class="sel" style="margin-bottom:0;padding:4px 6px;font-size:11px;width:auto;" onchange="updatePerf(${idx}, this.value)">${perfSelect}</select></td>` : ``;
+      const marksTd = showMarksCol
+        ? (cfg.mode === "manual"
+            ? `<td><input type="number" class="inp" style="margin-bottom:0;padding:4px 6px;font-size:11px;width:64px;text-align:center;" min="0" max="${cfg.totalMarks}" value="${esc(marks)}" onchange="updateManualMarks(${idx}, this.value)"></td>`
+            : `<td><strong>${esc(marks)}</strong></td>`)
+        : ``;
+
+      return `
+        <tr class="${is100Percent ? 'full-att-row' : ''}">
+          ${fieldCells}
+          ${dayCells}
+          <td>${conducted}</td>
+          <td>${presentDays}</td>
+          <td>${absentDays}</td>
+          <td>${pct.toFixed(1)}%</td>
+          ${perfTd}
+          ${marksTd}
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("googleSheetTable").innerHTML = `
+      <thead>
+        <tr>
+          ${visFields.map((f, fIdx) => {
+            const cls = fIdx === 0 ? 'class="sticky-roll"' : (fIdx === 1 ? 'class="sticky-name"' : '');
+            return `<th ${cls} style="background:${th.solid};">${esc(f.label)}</th>`;
+          }).join("")}
+          ${dateColsHead}
+          <th style="background:${th.solid};">Total Classes</th>
+          <th style="background:${th.solid};">Present</th>
+          <th style="background:${th.solid};">Absent</th>
+          <th style="background:${th.solid};">%</th>
+          ${showPerfCol ? `<th style="background:${th.solid};">Performance</th>` : ``}
+          ${showMarksCol ? `<th style="background:${th.solid};">Marks (${cfg.totalMarks})</th>` : ``}
+        </tr>
+      </thead>
+      <tbody>${bodyRows}</tbody>
+    `;
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  initSessionOnLoad();
+</script>
+</body>
+</html>
