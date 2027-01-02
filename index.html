@@ -344,7 +344,6 @@
       <button type="button" id="drawerAddBtn" class="menu-opt-btn green" onclick="closeTopDrawerMenu();openAddEntryView();">Add New Attendance Sheet</button>
       <div id="drawerSubjectActions" style="display:flex;flex-direction:column;gap:5px;"></div>
       <button type="button" id="drawerStudentAddBtn" class="menu-opt-btn purple" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">Add Your Attendance</button>
-      <button type="button" id="drawerStudentFieldsBtn" class="menu-opt-btn teal" style="display:none;" onclick="closeTopDrawerMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
       <button type="button" id="drawerAdminBtn" class="menu-opt-btn slate" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">Admin Panel</button>
       <button type="button" class="menu-opt-btn teal" onclick="closeTopDrawerMenu();openAccountView();">Edit Account</button>
       <button type="button" id="drawerTrashBtn" class="menu-opt-btn amber" onclick="closeTopDrawerMenu();openTrashView();">Trash</button>
@@ -541,8 +540,6 @@
   <div id="view-student-fields" class="view-page">
     <div class="card-box">
       <div class="sec-head">Student Fields Settings</div>
-      <label class="lbl" for="selTargetEntryForFields">Select Attendance Sheet</label>
-      <select id="selTargetEntryForFields" class="sel" onchange="loadStudentFieldsForSelectedEntry()"></select>
       <div id="studentFieldsManagerList"></div>
       <div class="range-pair" style="margin-top:6px;">
         <input type="text" id="inpMgrFieldKey" class="inp" placeholder="Field key (e.g. regNo)">
@@ -558,7 +555,7 @@
     <div class="card-box">
       <div class="sec-head">QR Code</div>
       <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
-      <select id="selQrScreenDuration" class="sel" onchange="renderDirectQrVisual()">
+      <select id="selQrScreenDuration" class="sel">
         <option value="15">15 Seconds</option>
         <option value="30">30 Seconds</option>
         <option value="45">45 Seconds</option>
@@ -569,7 +566,7 @@
         <option value="300">5 Minutes</option>
       </select>
       <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
-      <div id="qrDirectVisualBox" style="margin-top:12px;text-align:center;"></div>
+      <div id="qrDirectVisualBox" style="margin-top:14px;text-align:center;"></div>
     </div>
   </div>
 
@@ -763,6 +760,7 @@
 
       <div id="threeDotMenu" class="dots-menu-pop">
         <button type="button" class="menu-opt-btn amber" onclick="openCommaPageView()">Quick Entry</button>
+        <button type="button" class="menu-opt-btn teal" onclick="closeThreeDotAndOpenFields()">Student Fields Settings</button>
         <button type="button" class="menu-opt-btn" onclick="openEmailReportPageView('pdf')">Send PDF to Email</button>
         <button type="button" class="menu-opt-btn green" onclick="openEmailReportPageView('sheet')">Send Sheet to Email</button>
         <button type="button" class="menu-opt-btn teal" onclick="sendStudentDetailsToEmail()">Send Student Details to Email</button>
@@ -798,6 +796,7 @@
         <table class="sheet-tbl" id="googleSheetTable"></table>
       </div>
     </div>
+    <div id="sheetQrNoticeMsg" class="action-hint" style="margin-top:6px;"></div>
   </div>
 
   <!-- 6. QUICK ENTRY PAGE VIEW -->
@@ -818,8 +817,8 @@
       </select>
 
       <div id="quickRollsWrap">
-        <label class="lbl" for="commaRollsPageInput">Roll Numbers (or type "all")</label>
-        <input type="text" id="commaRollsPageInput" class="inp" placeholder="1, 2, 3, 6 or all">
+        <label class="lbl" for="commaRollsPageInput">Present Roll Numbers</label>
+        <input type="text" id="commaRollsPageInput" class="inp" placeholder="1, 2, 3, all">
       </div>
 
       <div id="quickReasonWrap" style="display:none;">
@@ -1073,21 +1072,34 @@
     const fab = document.getElementById("floatingQrIconBtn");
     if (!fab) return;
     const item = getActiveEntry();
-    const show = Boolean(item && item.entryMarkingMethod === "qr" && (viewId === "view-sheet" || viewId === "view-calendar"));
+    const isQrEntry = Boolean(item && item.entryMarkingMethod === "qr");
+    const allowedView = viewId === "view-sheet" || viewId === "view-calendar";
+    const show = isQrEntry && allowedView && (!isStudentUser(store.currentUser) ? true : true);
     fab.classList.toggle("show", show);
   }
 
   function handleFloatingQrIconClick() {
     const item = getActiveEntry();
     if (!item || item.entryMarkingMethod !== "qr") return;
+    if (isStudentUser(store.currentUser)) {
+      openStudentScanView();
+      return;
+    }
     openQrGeneratorScreen();
+  }
+
+  function openStudentScanView() {
+    document.getElementById("qrDirectVisualBox").innerHTML = `
+      <div style="font-size:13px;font-weight:800;color:#0F294A;">QR Scan</div>
+    `;
+    setView("view-qr-generator", true);
   }
 
   function openQrGeneratorScreen() {
     const item = getActiveEntry();
     if (!item) return;
     document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
-    renderDirectQrVisual();
+    document.getElementById("qrDirectVisualBox").innerHTML = "";
     setView("view-qr-generator", true);
   }
 
@@ -1099,10 +1111,7 @@
     const dt = store.selectedDate || toIso(new Date());
     const payload = JSON.stringify({ entryId: item.id, uniqueId: item.uniqueId, date: dt, validSec: sec, issuedAt: Date.now() });
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
-    box.innerHTML = `
-      <img src="${esc(qrApiUrl)}" alt="QR Code" style="width:220px;height:220px;border:2px solid #0F294A;border-radius:12px;">
-      <div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#0F294A;">${esc(getEntryDisplayTitle(item))} (${esc(dt)}) — ${sec}s</div>
-    `;
+    box.innerHTML = `<img src="${esc(qrApiUrl)}" alt="QR Code" style="width:220px;height:220px;border-radius:12px;">`;
   }
 
   function applyActiveSubjectTheme(viewId) {
@@ -1111,7 +1120,7 @@
     const sheetHeader = document.getElementById("sheetColorfulHeader");
 
     const isSubjectScopedView = Boolean(
-      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator")
+      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator" || viewId === "view-student-fields")
     );
 
     if (!isSubjectScopedView) {
@@ -1282,21 +1291,17 @@
 
   let mgrStudentFields = DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
 
-  function openStudentFieldsManagerView() {
-    const sel = document.getElementById("selTargetEntryForFields");
-    const activeEntries = store.entries.filter(x => !x.inTrash);
-    if (!activeEntries.length) return;
-    const curActive = getActiveEntry();
-    sel.innerHTML = activeEntries.map(x => `<option value="${esc(x.id)}" ${curActive && curActive.id === x.id ? 'selected' : ''}>${esc(getEntryDisplayTitle(x))}</option>`).join("");
-    loadStudentFieldsForSelectedEntry();
-    setView("view-student-fields", true);
+  function closeThreeDotAndOpenFields() {
+    document.getElementById("threeDotMenu").classList.remove("open");
+    openStudentFieldsManagerView();
   }
 
-  function loadStudentFieldsForSelectedEntry() {
-    const id = document.getElementById("selTargetEntryForFields").value;
-    const item = store.entries.find(x => x.id === id);
-    mgrStudentFields = normalizeStudentFieldsConfig(item || {}).map(x => Object.assign({}, x));
+  function openStudentFieldsManagerView() {
+    const item = getActiveEntry();
+    if (!item) return;
+    mgrStudentFields = normalizeStudentFieldsConfig(item).map(x => Object.assign({}, x));
     renderMgrStudentFieldsList();
+    setView("view-student-fields", true);
   }
 
   function renderMgrStudentFieldsList() {
@@ -1345,12 +1350,11 @@
   }
 
   async function saveMgrStudentFields() {
-    const id = document.getElementById("selTargetEntryForFields").value;
-    const item = store.entries.find(x => x.id === id);
+    const item = getActiveEntry();
     if (!item) return;
     item.studentFields = normalizeStudentFieldsConfig({ studentFields: mgrStudentFields });
     item._changeSeq = (item._changeSeq || 0) + 1;
-    if (store.activeEntryId === item.id) renderGoogleSheet();
+    renderGoogleSheet();
     await syncEntrySilent(item);
     goBackView();
   }
@@ -1380,16 +1384,11 @@
     msg.style.color = "#15803D";
     msg.innerText = `Verified: ${getEntryDisplayTitle(item)}`;
     const fields = normalizeStudentFieldsConfig(item);
-    const existingSt = (item.students || []).find(st =>
-      (store.currentUser && st.email && String(st.email).trim().toLowerCase() === String(store.currentUser.email || "").trim().toLowerCase()) ||
-      (store.currentUser && st.mobile && String(st.mobile).trim() === String(store.currentUser.mobile || "").trim())
-    );
+    const existingSt = findStudentByLoginEmail(item);
     wrap.innerHTML = fields.map(f => {
       const preVal = existingSt
         ? getStudentFieldValue(existingSt, f.key)
-        : (f.key === "name" ? (store.currentUser && store.currentUser.name ? `${store.currentUser.name} (CR)` : "")
-          : (f.key === "email" ? (store.currentUser && store.currentUser.email || "")
-          : (f.key === "mobile" ? (store.currentUser && store.currentUser.mobile || "") : "")));
+        : (f.key === "email" ? (store.currentUser && store.currentUser.email || "") : "");
       return `
         <label class="lbl" for="joinField_${esc(f.key)}">${esc(f.label)} *</label>
         <input type="text" id="joinField_${esc(f.key)}" class="inp" value="${esc(preVal)}" placeholder="Enter ${esc(f.label)}">
@@ -1400,30 +1399,30 @@
 
   async function saveStudentSelfAttendanceJoin() {
     const item = store.entries.find(x => x.id === store.studentTargetEntryId);
-    if (!item) return;
+    if (!item || !store.currentUser) return;
     const fields = normalizeStudentFieldsConfig(item);
     const entryMap = {};
     fields.forEach(f => {
       const el = document.getElementById(`joinField_${f.key}`);
       entryMap[f.key] = el ? el.value.trim() : "";
     });
-    const rawName = entryMap.name || (store.currentUser && store.currentUser.name) || "";
+    const verifiedEmail = String(store.currentUser.email || "").trim().toLowerCase();
+    const rawName = entryMap.name || "";
     const detectedCr = /\(\s*CR\s*\)/i.test(rawName);
     const cleanName = stripCrTagFromName(rawName);
     const rollVal = entryMap.rollNo || String((item.students && item.students.length) + 1 || 1);
 
     item.students = Array.isArray(item.students) ? item.students : [];
     let foundIdx = item.students.findIndex(st =>
-      String(st.rollNo || "").trim() === rollVal ||
-      (entryMap.email && String(st.email || "").trim().toLowerCase() === entryMap.email.toLowerCase())
+      verifiedEmail && String(st.email || "").trim().toLowerCase() === verifiedEmail
     );
     const stObj = foundIdx >= 0 ? Object.assign({}, item.students[foundIdx]) : {
-      rollNo: rollVal, name: "", mobile: "", email: "", extraFields: {}, performance: "Excellent", manualMarks: ""
+      rollNo: rollVal, name: "", mobile: "", email: verifiedEmail, extraFields: {}, performance: "Excellent", manualMarks: ""
     };
     stObj.rollNo = rollVal;
     stObj.name = cleanName;
     stObj.mobile = entryMap.mobile || "";
-    stObj.email = entryMap.email || "";
+    stObj.email = verifiedEmail;
     stObj.extraFields = Object.assign({}, stObj.extraFields || {});
     fields.forEach(f => {
       if (!["rollNo", "name", "mobile", "email"].includes(f.key)) {
@@ -1913,12 +1912,10 @@
     const wrap = document.getElementById("drawerSubjectActions");
     const isStudent = isStudentUser(store.currentUser);
     const canAdd = store.currentUser && store.currentUser.canAdd !== false && !isStudent;
-    const hasActiveSheets = store.entries.some(s => !s.inTrash);
 
     document.getElementById("drawerAddBtn").style.display = canAdd ? "block" : "none";
     document.getElementById("drawerTrashBtn").style.display = canAdd ? "block" : "none";
     document.getElementById("drawerStudentAddBtn").style.display = (store.currentUser && isStudent) ? "block" : "none";
-    document.getElementById("drawerStudentFieldsBtn").style.display = (canAdd && hasActiveSheets) ? "block" : "none";
     document.getElementById("drawerAdminBtn").style.display = isAdminUser(store.currentUser) ? "block" : "none";
 
     const list = store.entries.filter(s => !s.inTrash);
@@ -1975,12 +1972,12 @@
       backEl.style.display = "none";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join", "view-student-fields"].includes(viewId)) {
+    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join"].includes(viewId)) {
       homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-    } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-qr-generator"].includes(viewId)) {
+    } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-qr-generator", "view-student-fields"].includes(viewId)) {
       homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = entry ? getEntryDisplayTitle(entry) : "Attendance";
@@ -3346,7 +3343,15 @@
     const item = getActiveEntry();
     if (!item || isDateDisabledForMarking(iso, item)) return;
     const stObj = (item.students || []).find(s => String(s.rollNo) === String(rollNo));
-    if (item.entryMarkingMethod === "qr" && !isCrStudent(stObj)) return;
+    const noticeEl = document.getElementById("sheetQrNoticeMsg");
+    if (item.entryMarkingMethod === "qr" && !isCrStudent(stObj)) {
+      if (noticeEl) {
+        noticeEl.style.color = "#DC4545";
+        noticeEl.innerText = "यह अटेंडेंस केवल QR स्कैन करके ही होगी, QR स्कैन कीजिए।";
+      }
+      return;
+    }
+    if (noticeEl) noticeEl.innerText = "";
     if (!item.records[iso] || getSpecialDay(item.records[iso])) item.records[iso] = {};
     const curStatus = getMarkStatus(item.records[iso], rollNo);
     const nextStatus = curStatus === "P" ? "A" : "P";
@@ -3375,19 +3380,11 @@
     renderGoogleSheet(); await syncEntrySilent(item);
   }
 
-  function findLoggedInStudentRecord(item) {
+  function findStudentByLoginEmail(item) {
     if (!item || !Array.isArray(item.students) || !store.currentUser) return null;
     const uEmail = String(store.currentUser.email || "").trim().toLowerCase();
-    const uMobile = String(store.currentUser.mobile || "").trim();
-    const uName = stripCrTagFromName(store.currentUser.name || "").toLowerCase();
-    return item.students.find(st => {
-      const sEmail = String(st.email || "").trim().toLowerCase();
-      const sMobile = String(st.mobile || "").trim();
-      const sName = stripCrTagFromName(st.name || "").toLowerCase();
-      return (uEmail && sEmail && uEmail === sEmail) ||
-             (uMobile && sMobile && uMobile === sMobile) ||
-             (uName && sName && uName === sName);
-    }) || null;
+    if (!uEmail) return null;
+    return item.students.find(st => String(st.email || "").trim().toLowerCase() === uEmail) || null;
   }
 
   function renderGoogleSheet() {
@@ -3401,6 +3398,8 @@
     const isStudent = isStudentUser(store.currentUser);
     const visFields = getVisibleStudentFields(item);
     const summaryBox = document.getElementById("studentPersonalSummaryCard");
+    const noticeEl = document.getElementById("sheetQrNoticeMsg");
+    if (noticeEl) noticeEl.innerText = "";
 
     document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-flex";
     document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-flex";
@@ -3417,7 +3416,7 @@
     const activeDayIso = store.selectedDate || (dates.includes(todayIso) ? todayIso : (dates[0] || todayIso));
 
     if (isStudent) {
-      const me = findLoggedInStudentRecord(item);
+      const me = findStudentByLoginEmail(item);
       let pCnt = 0, aCnt = 0;
       conductedDates.forEach(iso => {
         const recMap = item.records && item.records[iso];
@@ -3426,16 +3425,52 @@
       });
       const condTot = conductedDates.length;
       const pctVal = condTot > 0 ? ((pCnt / condTot) * 100).toFixed(1) : "0.0";
+      const subCodeHtml = scope === "subject" ? `<div><strong>Subject Code:</strong> ${esc(item.subjectCode || "-")}</div>` : "";
+      const extraDetailsHtml = visFields.map(f =>
+        `<div><strong>${esc(f.label)}:</strong> ${esc(me ? getStudentFieldValue(me, f.key) : (f.key === "email" ? (store.currentUser.email || "-") : "-"))}</div>`
+      ).join("");
+
       summaryBox.style.display = "block";
       summaryBox.innerHTML = `
-        <div style="font-size:13.5px;font-weight:900;color:#0F294A;margin-bottom:4px;">${esc(me ? getStudentFieldValue(me, "name") : (store.currentUser.name || "Student"))}</div>
-        <div style="font-size:12px;color:#334155;">Roll No: ${esc(me ? me.rollNo : "-")} | Mobile: ${esc(me ? me.mobile : (store.currentUser.mobile || "-"))} | Email: ${esc(me ? me.email : (store.currentUser.email || "-"))}</div>
-        <div style="font-size:12px;font-weight:800;color:#1E40AF;margin-top:4px;">Conducted: ${condTot} | Present: ${pCnt} | Absent: ${aCnt} | Percentage: ${pctVal}%</div>
+        <div style="font-size:14px;font-weight:900;color:#0F294A;margin-bottom:4px;">${esc(item.collegeName || "-")}</div>
+        <div style="font-size:12px;color:#334155;line-height:1.55;">
+          <div><strong>Branch:</strong> ${esc(item.branch || "-")} | <strong>Semester:</strong> ${esc(formatSem(item.semester))}</div>
+          <div><strong>${isOthersScopeEntry(item) ? "Title" : "Subject"}:</strong> ${esc(getEntryDisplayTitle(item))}</div>
+          ${subCodeHtml}
+          ${extraDetailsHtml}
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#1E40AF;margin-top:6px;">
+          Total Conducted Classes: ${condTot} | Present: ${pCnt} | Absent: ${aCnt} | Percentage: ${pctVal}%
+        </div>
       `;
-    } else {
-      summaryBox.style.display = "none";
-      summaryBox.innerHTML = "";
+
+      const vertRowsHtml = dates.map(iso => {
+        const recMap = item.records && item.records[iso];
+        const sp = getSpecialDay(recMap);
+        const statusVal = sp ? formatSpecialLabel(sp) : (me ? getMarkStatus(recMap, me.rollNo) : "A");
+        const isP = statusVal === "P";
+        return `
+          <tr>
+            <td>${esc(iso)}</td>
+            <td><span class="pa-btn ${isP ? 'pa-p' : 'pa-a'}">${esc(statusVal)}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("googleSheetTable").innerHTML = `
+        <thead>
+          <tr>
+            <th style="background:${th.solid};">Date</th>
+            <th style="background:${th.solid};">Status</th>
+          </tr>
+        </thead>
+        <tbody>${vertRowsHtml}</tbody>
+      `;
+      return;
     }
+
+    summaryBox.style.display = "none";
+    summaryBox.innerHTML = "";
 
     const dateColsHead = dates.map(iso => {
       const dObj = fromIso(iso);
@@ -3443,18 +3478,14 @@
       return `<th data-active-day="${isAct ? '1' : ''}" style="${isAct ? 'background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#ffffff;' : `background:${th.solid};`}">${DOW_SHORT[dObj.getDay()]}<br>${dObj.getDate()} ${MON_SHORT[dObj.getMonth()]}</th>`;
     }).join("");
 
-    const visibleStudents = isStudent
-      ? (findLoggedInStudentRecord(item) ? [findLoggedInStudentRecord(item)] : [])
-      : item.students;
-
     const specialDayCols = {};
     dates.forEach(iso => { const sp = getSpecialDay(item.records && item.records[iso]); if (sp) specialDayCols[iso] = formatSpecialLabel(sp); });
 
-    const rowCount = Math.max(1, visibleStudents.length);
-    const showPerfCol = !isSpecialScope && !isStudent && cfg.enableMarks && cfg.mode === "both";
-    const showMarksCol = !isSpecialScope && !isStudent && cfg.enableMarks;
+    const rowCount = Math.max(1, item.students.length);
+    const showPerfCol = !isSpecialScope && cfg.enableMarks && cfg.mode === "both";
+    const showMarksCol = !isSpecialScope && cfg.enableMarks;
 
-    const bodyRows = visibleStudents.map((st, idx) => {
+    const bodyRows = item.students.map((st, idx) => {
       let presentDays = 0, absentDays = 0;
       conductedDates.forEach(iso => { const recMap = item.records && item.records[iso]; if (recMap && getMarkStatus(recMap, st.rollNo) === "P") presentDays++; else absentDays++; });
 
@@ -3472,8 +3503,7 @@
         const recMap = item.records && item.records[iso];
         const statusVal = getMarkStatus(recMap, st.rollNo);
         const btnCls = statusVal === "P" ? "pa-p" : "pa-a";
-        const clickAttr = isStudent ? "" : `onclick="toggleCellMark('${iso}', '${esc(st.rollNo)}')"`;
-        return `<td><button type="button" class="pa-btn ${btnCls}" ${clickAttr}>${statusVal}</button></td>`;
+        return `<td><button type="button" class="pa-btn ${btnCls}" onclick="toggleCellMark('${iso}', '${esc(st.rollNo)}')">${statusVal}</button></td>`;
       }).join("");
 
       const conducted = conductedDates.length;
@@ -3489,32 +3519,19 @@
             : `<td><strong>${esc(marks)}</strong></td>`)
         : ``;
 
-      const tailCols = isStudent ? `` : `
-        <td>${conducted}</td>
-        <td>${presentDays}</td>
-        <td>${absentDays}</td>
-        <td>${pct.toFixed(1)}%</td>
-        ${perfTd}
-        ${marksTd}
-      `;
-
       return `
         <tr>
           ${fieldCells}
           ${dayCells}
-          ${tailCols}
+          <td>${conducted}</td>
+          <td>${presentDays}</td>
+          <td>${absentDays}</td>
+          <td>${pct.toFixed(1)}%</td>
+          ${perfTd}
+          ${marksTd}
         </tr>
       `;
     }).join("");
-
-    const headTailCols = isStudent ? `` : `
-      <th style="background:${th.solid};">Total Classes</th>
-      <th style="background:${th.solid};">Present</th>
-      <th style="background:${th.solid};">Absent</th>
-      <th style="background:${th.solid};">%</th>
-      ${showPerfCol ? `<th style="background:${th.solid};">Performance</th>` : ``}
-      ${showMarksCol ? `<th style="background:${th.solid};">Marks (${cfg.totalMarks})</th>` : ``}
-    `;
 
     document.getElementById("googleSheetTable").innerHTML = `
       <thead>
@@ -3524,7 +3541,12 @@
             return `<th ${cls} style="background:${th.solid};">${esc(f.label)}</th>`;
           }).join("")}
           ${dateColsHead}
-          ${headTailCols}
+          <th style="background:${th.solid};">Total Classes</th>
+          <th style="background:${th.solid};">Present</th>
+          <th style="background:${th.solid};">Absent</th>
+          <th style="background:${th.solid};">%</th>
+          ${showPerfCol ? `<th style="background:${th.solid};">Performance</th>` : ``}
+          ${showMarksCol ? `<th style="background:${th.solid};">Marks (${cfg.totalMarks})</th>` : ``}
         </tr>
       </thead>
       <tbody>${bodyRows}</tbody>
