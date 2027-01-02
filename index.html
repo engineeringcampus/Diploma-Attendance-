@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0F294A">
+<meta name="theme-color" content="#1E293B">
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -23,12 +23,12 @@
     background: #f8fafc;
   }
 
-  /* Flat Header Strip (3D border/heavy shadow removed) */
+  /* Flat Rectangular Top Bar */
   .top-bar {
-    background: #0F294A;
+    background: #1E293B;
     color: #ffffff;
-    padding: 13px 14px;
-    border-radius: 0 0 14px 14px;
+    padding: 12px 14px;
+    border-radius: 0;
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -42,7 +42,7 @@
   .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   .tri-bars-btn {
-    width: 36px; height: 36px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.28);
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
     background: rgba(255,255,255,0.14); display: inline-flex; flex-direction: column; justify-content: center;
     gap: 4px; padding: 0 8px; cursor: pointer; flex-shrink: 0;
   }
@@ -51,37 +51,75 @@
   .tri-bars-btn span:nth-child(2) { width: 72%; }
   .tri-bars-btn span:nth-child(3) { width: 50%; }
 
-  .top-dropdown {
-    display: none; position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 10px;
-    width: calc(100% - 24px); max-width: 480px; z-index: 1400;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); flex-direction: column; gap: 6px;
-    max-height: 75vh; overflow-y: auto;
+  /* Left Slide-Out Drawer Menu */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    z-index: 1600;
   }
-  .top-dropdown.open { display: flex; }
+  .drawer-backdrop.open { display: block; }
+  .side-drawer-panel {
+    width: 78%; max-width: 320px; height: 100%; background: #ffffff;
+    padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    overflow-y: auto; box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+  }
+  .drawer-top-profile {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;
+  }
+  .drawer-brand-badge {
+    width: 58px; height: 58px; border-radius: 50%; background: #0F294A; color: #FACC15;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+    margin: 0 auto 6px auto; border: 2px solid #D97706;
+  }
+  .drawer-welcome-txt { font-size: 13.5px; font-weight: 800; color: #0F172A; text-align: center; }
+  .drawer-close-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0;
+    background: #f8fafc; color: #0F172A; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .drawer-nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .drawer-nav-btn {
+    width: 100%; padding: 11px 10px; border: none; background: transparent;
+    color: #0F172A; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    text-align: left; border-radius: 9px; display: flex; align-items: center; gap: 10px;
+  }
+  .drawer-nav-btn:hover { background: #f1f5f9; }
+  .drawer-social-wrap {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+  }
+  .drawer-social-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+  .drawer-social-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .drawer-social-circle {
+    width: 36px; height: 36px; border-radius: 50%; color: #ffffff; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .drawer-logout-btn {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
+    background: #DC2626; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    text-align: center;
+  }
 
-  .drawer-sub-item { border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; }
+  .drawer-sub-item { border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; margin-top: 4px; }
   .drawer-sub-title-btn {
-    width: 100%; padding: 10px 12px; border: none; color: #ffffff; font-size: 12px; font-weight: 700;
+    width: 100%; padding: 9px 11px; border: none; color: #ffffff; font-size: 12px; font-weight: 700;
     cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
   }
-  .drawer-sub-actions { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; background: #f8fafc; }
+  .drawer-sub-actions { display: none; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px; background: #f8fafc; }
   .drawer-sub-actions.open { display: grid; }
   .drawer-mini-btn {
-    padding: 7px 4px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700;
-    cursor: pointer; text-align: center; color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 4px; border-radius: 7px; border: none; font-size: 11px; font-weight: 700;
+    cursor: pointer; text-align: center; color: #ffffff;
   }
   .dm-edit { background: #2563EB; }
   .dm-dup { background: #D97706; }
   .dm-del { background: #DC2626; }
 
   .home-btn {
-    background: rgba(255,255,255,0.16); color: #ffffff; text-decoration: none; padding: 8px 12px;
-    border-radius: 9px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.28); white-space: nowrap;
+    background: rgba(255,255,255,0.14); color: #ffffff; text-decoration: none; padding: 7px 12px;
+    border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.28); white-space: nowrap;
   }
   .back-btn {
-    background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.28); padding: 8px 11px;
-    border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28); padding: 7px 11px;
+    border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
 
   .view-page { display: none; flex-direction: column; gap: 12px; padding: 0 10px; }
@@ -103,7 +141,7 @@
     flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;
     background: #f1f5f9; color: #0F172A; font-size: 13px; font-weight: 700; cursor: pointer;
   }
-  .tab-btn.active { background: #0F294A; color: #ffffff; border-color: #0F294A; }
+  .tab-btn.active { background: #1E293B; color: #ffffff; border-color: #1E293B; }
 
   .range-pair { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .range-pair .sel, .range-pair .inp { margin-bottom: 0; flex: 1; }
@@ -142,20 +180,8 @@
     display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 10px; border: none;
     background: #15803D; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
   }
-  .btn-wide-primary:active, .btn-wide-green:active, .open-color-btn:active { opacity: 0.92; }
 
-  .menu-opt-btn {
-    width: 100%; padding: 10px 12px; border-radius: 9px; border: none; background: #1E40AF;
-    color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
-  }
-  .menu-opt-btn.green { background: #15803D; color: #ffffff; }
-  .menu-opt-btn.amber { background: #D97706; color: #ffffff; }
-  .menu-opt-btn.purple { background: #7C3AED; color: #ffffff; }
-  .menu-opt-btn.teal { background: #0D9488; color: #ffffff; }
-  .menu-opt-btn.red { background: #DC2626; color: #ffffff; }
-  .menu-opt-btn.slate { background: #0F172A; color: #ffffff; }
-
-  /* 70%-80% Bright Plate Modal for Three-Dot Menu */
+  /* 75% Bright Plate Modal for Three-Dot Menu */
   .plate-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
     z-index: 1800; align-items: flex-end; justify-content: center; padding: 12px;
@@ -163,7 +189,7 @@
   .plate-backdrop.open { display: flex; }
   .plate-sheet {
     width: 100%; max-width: 480px; height: 75vh; max-height: 620px;
-    background: #ffffff; border-radius: 20px; padding: 16px;
+    background: #ffffff; border-radius: 18px; padding: 16px;
     border: 1px solid #e2e8f0; box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
     display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
   }
@@ -173,11 +199,11 @@
   }
   .plate-title { font-size: 16px; font-weight: 800; color: #0F172A; }
   .plate-close-btn {
-    width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1;
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid #cbd5e1;
     background: #f8fafc; color: #0F172A; font-size: 16px; font-weight: 800; cursor: pointer;
   }
   .plate-action-item {
-    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #e2e8f0;
+    width: 100%; padding: 13px 14px; border-radius: 11px; border: 1px solid #e2e8f0;
     background: #ffffff; color: #0F172A; font-size: 13.5px; font-weight: 700;
     cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;
   }
@@ -189,7 +215,7 @@
     font-size: 12px; font-weight: 600; color: #2563EB; background: transparent;
     border: none; padding: 2px 0 8px 0; margin-bottom: 4px; line-height: 1.45;
   }
-  .note-prefix-red { color: #DC2626; font-weight: 800; }
+  .note-prefix-red { color: #DC4545; font-weight: 800; }
   .link-inline-btn {
     background: none; border: none; color: #1E40AF; font-size: 12px; font-weight: 700;
     text-decoration: underline; cursor: pointer; padding: 4px 0;
@@ -202,7 +228,7 @@
   }
   .item-row-title { font-size: 14.5px; font-weight: 800; color: #ffffff; min-width: 0; flex: 1; }
   .open-color-btn {
-    padding: 8px 16px; border-radius: 9px; border: none; background: #ffffff;
+    padding: 8px 16px; border-radius: 8px; border: none; background: #ffffff;
     font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
   }
 
@@ -213,7 +239,7 @@
   .trash-sub-name { font-size: 14px; font-weight: 800; color: #ffffff; min-width: 0; flex: 1; line-height: 1.35; }
   .trash-icon-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .icon-restore-btn, .icon-perm-del-btn {
-    width: 36px; height: 36px; border-radius: 9px; border: none; background: #ffffff;
+    width: 36px; height: 36px; border-radius: 8px; border: none; background: #ffffff;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0;
   }
 
@@ -230,22 +256,22 @@
   .modal-desc { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 14px; line-height: 1.5; }
   .modal-btn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .modal-cancel-btn {
-    padding: 9px 12px; border-radius: 9px; border: 1px solid #cbd5e1; background: #f1f5f9;
+    padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f1f5f9;
     color: #0F172A; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
   }
   .modal-confirm-del-btn {
-    padding: 9px 16px; border-radius: 9px; border: none; background: #DC2626;
+    padding: 9px 16px; border-radius: 8px; border: none; background: #DC4545;
     color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center; white-space: nowrap;
   }
   .modal-confirm-res-btn {
-    padding: 9px 16px; border-radius: 9px; border: none; background: #15803D;
+    padding: 9px 16px; border-radius: 8px; border: none; background: #15803D;
     color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center; white-space: nowrap;
   }
   .modal-spacer { width: 64px; flex-shrink: 0; }
 
   .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .cal-nav-btn {
-    background: #15803D; color: #ffffff; border: none; padding: 8px 12px; border-radius: 9px;
+    background: #15803D; color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px;
     font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
   .cal-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -253,7 +279,7 @@
   .cal-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
   .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: #475569; padding: 4px 0; }
   .cal-day-btn {
-    border: 1px solid #cbd5e1; background: #ffffff; color: #0F172A; border-radius: 9px;
+    border: 1px solid #cbd5e1; background: #ffffff; color: #0F172A; border-radius: 8px;
     padding: 8px 4px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center;
   }
   .cal-day-btn.in-range { border-color: #93C5FD; background: #eff6ff; }
@@ -263,30 +289,31 @@
   .cal-day-btn.disabled-day { opacity: 0.35; cursor: not-allowed; background: #f1f5f9; }
 
   .all-btn-full {
-    width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: none;
     background: #15803D; color: #ffffff;
     font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; margin-bottom: 8px;
   }
   .months-3col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .uniform-period-btn {
-    width: 100%; padding: 9px 6px; border-radius: 9px; border: none; background: #15803D;
+    width: 100%; padding: 9px 6px; border-radius: 8px; border: none; background: #15803D;
     color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
   }
 
+  /* Flat Rectangular Sheet Top Bar */
   .gsheet-topbar {
     position: relative; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; color: #ffffff; border-radius: 0 0 14px 14px; padding: 10px 12px; margin: 0 -10px 8px -10px;
+    gap: 8px; color: #ffffff; border-radius: 0; padding: 10px 12px; margin: 0 -10px 8px -10px;
   }
   .gsheet-title-wrap { min-width: 0; flex: 1; }
   .gsheet-sub-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gsheet-userid-line { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .sheet-white-btn {
-    width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.3);
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
     background: #ffffff; color: #0F172A; font-size: 15px; font-weight: 800;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .sheet-trans-btn {
-    width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.45);
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45);
     background: rgba(255,255,255,0.14); color: #ffffff; font-size: 15px; font-weight: 800;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
@@ -296,7 +323,7 @@
   .drawer-heading-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
     font-size: 15px; font-weight: 800; color: #ffffff;
-    background: #0F294A; border-radius: 9px; padding: 6px 8px 6px 12px;
+    background: #1E293B; border-radius: 8px; padding: 6px 8px 6px 12px;
   }
   .drawer-icon-del-btn {
     width: 32px; height: 32px; border-radius: 8px; border: none; background: #ffffff;
@@ -344,17 +371,17 @@
 
   .scanner-stage {
     position: relative; width: 100%; max-width: 340px; margin: 0 auto;
-    border-radius: 14px; overflow: hidden; background: #0F172A;
+    border-radius: 12px; overflow: hidden; background: #0F172A;
   }
   .scanner-frame-overlay {
-    position: absolute; inset: 18%; border: 2px solid #FACC15; border-radius: 12px;
+    position: absolute; inset: 18%; border: 2px solid #FACC15; border-radius: 10px;
     box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.35); pointer-events: none;
   }
 
   .floating-qr-fab {
     position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
-    border-radius: 50%; border: none; background: #0F294A; color: #ffffff;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24); display: none;
+    border-radius: 50%; border: none; background: #1E293B; color: #ffffff;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22); display: none;
     align-items: center; justify-content: center; cursor: pointer; z-index: 1200;
   }
   .floating-qr-fab.show { display: inline-flex; }
@@ -399,16 +426,55 @@
       <a href="https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z" target="_blank" rel="noopener noreferrer" id="portalHomeLink" class="home-btn">Join</a>
       <button type="button" id="portalBackBtn" class="back-btn" style="display:none;" onclick="goBackView()">← Back</button>
     </div>
+  </div>
 
-    <div id="topDrawerMenu" class="top-dropdown">
-      <button type="button" id="drawerAddBtn" class="menu-opt-btn green" onclick="closeTopDrawerMenu();openAddEntryView();">Add New Attendance Sheet</button>
-      <div id="drawerSubjectActions" style="display:flex;flex-direction:column;gap:5px;"></div>
-      <button type="button" id="drawerStudentAddBtn" class="menu-opt-btn purple" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">Add Your Attendance</button>
-      <button type="button" id="drawerAdminBtn" class="menu-opt-btn slate" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">Admin Panel</button>
-      <button type="button" class="menu-opt-btn teal" onclick="closeTopDrawerMenu();openAccountView();">Edit Account</button>
-      <button type="button" id="drawerTrashBtn" class="menu-opt-btn amber" onclick="closeTopDrawerMenu();openTrashView();">Trash</button>
-      <button type="button" class="menu-opt-btn purple" onclick="closeTopDrawerMenu();openChangePasswordView();">Change Password</button>
-      <button type="button" class="menu-opt-btn red" onclick="closeTopDrawerMenu();logoutUser();">Logout</button>
+  <!-- LEFT SIDE SLIDE DRAWER MENU -->
+  <div id="leftDrawerBackdrop" class="drawer-backdrop" onclick="handleLeftDrawerBackdropClick(event)">
+    <div class="side-drawer-panel" onclick="event.stopPropagation()">
+      <div>
+        <div class="drawer-top-profile">
+          <div style="flex:1;">
+            <div class="drawer-brand-badge">EC</div>
+            <div id="drawerWelcomeText" class="drawer-welcome-txt">Welcome</div>
+          </div>
+          <button type="button" class="drawer-close-btn" onclick="closeTopDrawerMenu()" aria-label="Close menu">×</button>
+        </div>
+
+        <div class="drawer-nav-list">
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();setView('view-subjects', false);">
+            <span>Home</span>
+          </button>
+          <button type="button" id="drawerAddBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAddEntryView();">
+            <span>Add New Attendance Sheet</span>
+          </button>
+          <div id="drawerSubjectActions"></div>
+          <button type="button" id="drawerStudentAddBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">
+            <span>Add Your Attendance</span>
+          </button>
+          <button type="button" id="drawerAdminBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">
+            <span>Admin Panel</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAccountView();">
+            <span>My Profile</span>
+          </button>
+          <button type="button" id="drawerTrashBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openTrashView();">
+            <span>Trash</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openChangePasswordView();">
+            <span>Change Password</span>
+          </button>
+        </div>
+
+        <div class="drawer-social-wrap">
+          <div class="drawer-social-title">Connect with us</div>
+          <div class="drawer-social-row">
+            <a href="https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z" target="_blank" rel="noopener noreferrer" class="drawer-social-circle" style="background:#16A34A;">WA</a>
+            <a href="https://youtube.com/@engineeringcampus-biharpoly?si=696JAxKFVkUNoAzR" target="_blank" rel="noopener noreferrer" class="drawer-social-circle" style="background:#DC2626;">YT</a>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="drawer-logout-btn" onclick="closeTopDrawerMenu();logoutUser();">Logout</button>
     </div>
   </div>
 
@@ -1118,10 +1184,10 @@
     if (!box) return;
     box.innerHTML = `
       <div class="scanner-stage">
-        <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;display:block;border-radius:14px;"></video>
+        <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;display:block;border-radius:12px;"></video>
         <div class="scanner-frame-overlay"></div>
       </div>
-      <div id="${esc(statusId)}" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F294A;"></div>
+      <div id="${esc(statusId)}" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F172A;"></div>
     `;
 
     const statusEl = document.getElementById(statusId);
@@ -1159,7 +1225,7 @@
         }
       }
       if (statusEl) {
-        statusEl.style.color = "#0F294A";
+        statusEl.style.color = "#0F172A";
         statusEl.innerText = "Point camera at subject QR code.";
       }
     } catch (err) {
@@ -1253,29 +1319,29 @@
 
   const SUBJECT_THEMES = [
     { gradient: "#EA580C", borderBottom: "#C2410C", accentText: "#EA580C", solid: "#EA580C" },
-    { gradient: "#15803D", borderBottom: "#166534", accentText: "#15803D", solid: "#15803D" },
-    { gradient: "#7C3AED", borderBottom: "#6D28D9", accentText: "#7C3AED", solid: "#7C3AED" },
-    { gradient: "#DC2626", borderBottom: "#B91C1C", accentText: "#DC2626", solid: "#DC2626" },
     { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
-    { gradient: "#A21CAF", borderBottom: "#86198F", accentText: "#A21CAF", solid: "#A21CAF" },
-    { gradient: "#C2410C", borderBottom: "#9A3412", accentText: "#C2410C", solid: "#C2410C" }
+    { gradient: "#4338CA", borderBottom: "#3730A3", accentText: "#4338CA", solid: "#4338CA" },
+    { gradient: "#B91C1C", borderBottom: "#991B1B", accentText: "#B91C1C", solid: "#B91C1C" },
+    { gradient: "#0369A1", borderBottom: "#075985", accentText: "#0369A1", solid: "#0369A1" },
+    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" },
+    { gradient: "#047857", borderBottom: "#065F46", accentText: "#047857", solid: "#047857" }
   ];
 
   const CLASS_SCOPE_THEMES = [
-    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" },
+    { gradient: "#5B21B6", borderBottom: "#4C1D95", accentText: "#5B21B6", solid: "#5B21B6" },
     { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
-    { gradient: "#BE123C", borderBottom: "#9F1239", accentText: "#BE123C", solid: "#BE123C" },
-    { gradient: "#1D4ED8", borderBottom: "#1E40AF", accentText: "#1D4ED8", solid: "#1D4ED8" }
+    { gradient: "#9F1239", borderBottom: "#881337", accentText: "#9F1239", solid: "#9F1239" },
+    { gradient: "#1E40AF", borderBottom: "#1E3A8A", accentText: "#1E40AF", solid: "#1E40AF" }
   ];
 
   const OTHERS_SCOPE_THEMES = [
-    { gradient: "#0284C7", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
-    { gradient: "#E11D48", borderBottom: "#BE123C", accentText: "#E11D48", solid: "#E11D48" },
-    { gradient: "#4D7C0F", borderBottom: "#3F6212", accentText: "#4D7C0F", solid: "#4D7C0F" },
-    { gradient: "#B45309", borderBottom: "#92400E", accentText: "#B45309", solid: "#B45309" }
+    { gradient: "#0369A1", borderBottom: "#075985", accentText: "#0369A1", solid: "#0369A1" },
+    { gradient: "#BE123C", borderBottom: "#9F1239", accentText: "#BE123C", solid: "#BE123C" },
+    { gradient: "#3F6212", borderBottom: "#365314", accentText: "#3F6212", solid: "#3F6212" },
+    { gradient: "#92400E", borderBottom: "#78350F", accentText: "#92400E", solid: "#92400E" }
   ];
 
-  const DEFAULT_PORTAL_GRADIENT = "#0F294A";
+  const DEFAULT_PORTAL_GRADIENT = "#1E293B";
 
   function getEntryScope(item) {
     const s = String((item && item.attendanceScope) || "subject").trim().toLowerCase();
@@ -2128,8 +2194,16 @@
     }
   }
 
-  function toggleTopDrawerMenu() { rebuildDrawerSubjectButtons(); document.getElementById("topDrawerMenu").classList.toggle("open"); }
-  function closeTopDrawerMenu() { document.getElementById("topDrawerMenu").classList.remove("open"); }
+  function toggleTopDrawerMenu() {
+    const welcomeEl = document.getElementById("drawerWelcomeText");
+    if (welcomeEl) {
+      welcomeEl.innerText = (store.currentUser && store.currentUser.name) ? `Welcome, ${store.currentUser.name}` : "Welcome";
+    }
+    rebuildDrawerSubjectButtons();
+    document.getElementById("leftDrawerBackdrop").classList.toggle("open");
+  }
+  function closeTopDrawerMenu() { document.getElementById("leftDrawerBackdrop").classList.remove("open"); }
+  function handleLeftDrawerBackdropClick(ev) { if (ev.target && ev.target.id === "leftDrawerBackdrop") closeTopDrawerMenu(); }
   function toggleDrawerSubjectActions(entryId) { store.expandedDrawerEntryId = store.expandedDrawerEntryId === entryId ? "" : entryId; rebuildDrawerSubjectButtons(); }
 
   function rebuildDrawerSubjectButtons() {
@@ -2137,10 +2211,10 @@
     const isStudent = isStudentUser(store.currentUser);
     const canAdd = store.currentUser && store.currentUser.canAdd !== false && !isStudent;
 
-    document.getElementById("drawerAddBtn").style.display = canAdd ? "block" : "none";
-    document.getElementById("drawerTrashBtn").style.display = canAdd ? "block" : "none";
-    document.getElementById("drawerStudentAddBtn").style.display = (store.currentUser && isStudent) ? "block" : "none";
-    document.getElementById("drawerAdminBtn").style.display = isAdminUser(store.currentUser) ? "block" : "none";
+    document.getElementById("drawerAddBtn").style.display = canAdd ? "flex" : "none";
+    document.getElementById("drawerTrashBtn").style.display = canAdd ? "flex" : "none";
+    document.getElementById("drawerStudentAddBtn").style.display = (store.currentUser && isStudent) ? "flex" : "none";
+    document.getElementById("drawerAdminBtn").style.display = isAdminUser(store.currentUser) ? "flex" : "none";
 
     const list = store.entries.filter(s => !s.inTrash);
     if (!canAdd || !list.length) { wrap.innerHTML = ""; return; }
