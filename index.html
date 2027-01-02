@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1E293B">
+<meta name="theme-color" content="#2563EB">
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -25,7 +25,7 @@
 
   /* Flat Rectangular Top Bar */
   .top-bar {
-    background: #1E293B;
+    background: #2563EB;
     color: #ffffff;
     padding: 12px 14px;
     border-radius: 0;
@@ -38,12 +38,12 @@
   }
   .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .bar-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; letter-spacing: -0.2px; }
-  .bar-sub { font-size: 11.5px; color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 2px; }
+  .bar-sub { font-size: 11.5px; color: rgba(255,255,255,0.9); font-weight: 600; margin-top: 2px; }
   .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   .tri-bars-btn {
-    width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(255,255,255,0.14); display: inline-flex; flex-direction: column; justify-content: center;
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.16); display: inline-flex; flex-direction: column; justify-content: center;
     gap: 4px; padding: 0 8px; cursor: pointer; flex-shrink: 0;
   }
   .tri-bars-btn span { display: block; height: 2px; background: #ffffff; border-radius: 2px; }
@@ -60,21 +60,20 @@
   .side-drawer-panel {
     width: 78%; max-width: 320px; height: 100%; background: #ffffff;
     padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between;
-    overflow-y: auto; box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+    overflow-y: auto; box-shadow: 4px 0 24px rgba(15, 23, 42, 0.16);
   }
   .drawer-top-profile {
-    display: flex; align-items: flex-start; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;
   }
-  .drawer-brand-badge {
-    width: 58px; height: 58px; border-radius: 50%; background: #0F294A; color: #FACC15;
-    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
-    margin: 0 auto 6px auto; border: 2px solid #D97706;
+  .drawer-brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #eff6ff; color: #1E40AF; border: 1px solid #bfdbfe;
+    padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 800;
   }
-  .drawer-welcome-txt { font-size: 13.5px; font-weight: 800; color: #0F172A; text-align: center; }
-  .drawer-close-btn {
-    width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0;
-    background: #f8fafc; color: #0F172A; font-size: 16px; font-weight: 800; cursor: pointer;
+  .drawer-close-large {
+    background: transparent; border: none; color: #0F172A;
+    font-size: 28px; line-height: 1; font-weight: 400; cursor: pointer; padding: 2px 6px;
   }
   .drawer-nav-list { display: flex; flex-direction: column; gap: 4px; }
   .drawer-nav-btn {
@@ -95,7 +94,7 @@
   .drawer-logout-btn {
     width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
     background: #DC2626; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer;
-    text-align: center;
+    text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;
   }
 
   .drawer-sub-item { border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; margin-top: 4px; }
@@ -113,13 +112,21 @@
   .dm-dup { background: #D97706; }
   .dm-del { background: #DC2626; }
 
-  .home-btn {
-    background: rgba(255,255,255,0.14); color: #ffffff; text-decoration: none; padding: 7px 12px;
-    border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.28); white-space: nowrap;
-  }
   .back-btn {
-    background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28); padding: 7px 11px;
-    border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    background: transparent; color: #ffffff; border: none; padding: 6px 8px;
+    border-radius: 6px; font-size: 18px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .sheet-plain-back-btn {
+    background: transparent; color: #ffffff; border: none; padding: 6px;
+    font-size: 18px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sheet-plain-pencil-btn {
+    background: transparent; color: #ffffff; border: none; padding: 6px;
+    font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sheet-plain-dots-btn {
+    background: transparent; color: #ffffff; border: none; padding: 6px;
+    font-size: 18px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
 
   .view-page { display: none; flex-direction: column; gap: 12px; padding: 0 10px; }
@@ -133,7 +140,7 @@
   .sec-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     font-size: 14.5px; font-weight: 800; color: #0F294A; background: #f1f5f9;
-    border-left: 4px solid #1E40AF; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    border-left: 4px solid #2563EB; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
   }
 
   .tabs-row { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -141,7 +148,7 @@
     flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;
     background: #f1f5f9; color: #0F172A; font-size: 13px; font-weight: 700; cursor: pointer;
   }
-  .tab-btn.active { background: #1E293B; color: #ffffff; border-color: #1E293B; }
+  .tab-btn.active { background: #2563EB; color: #ffffff; border-color: #2563EB; }
 
   .range-pair { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .range-pair .sel, .range-pair .inp { margin-bottom: 0; flex: 1; }
@@ -154,13 +161,23 @@
     min-height: 42px;
   }
   .txtarea { min-height: 82px; resize: vertical; }
-  .inp:focus, .sel:focus, .txtarea:focus { border-color: #1E40AF; }
+  .inp:focus, .sel:focus, .txtarea:focus { border-color: #2563EB; }
+
+  .profile-pass-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+    background: #f8fafc; margin-bottom: 10px;
+  }
+  .profile-pass-masked { font-size: 14px; font-weight: 800; color: #0F172A; letter-spacing: 2px; }
+  .profile-pass-edit-btn {
+    background: transparent; border: none; color: #2563EB; font-size: 16px; cursor: pointer; padding: 4px 6px;
+  }
 
   .sub-cfg-box { margin-top: 4px; margin-bottom: 8px; }
   .cfg-row-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
   .cfg-row-item .inp, .cfg-row-item .sel { margin-bottom: 0; padding: 7px 8px; font-size: 12px; min-height: 36px; }
   .small-add-btn {
-    padding: 8px 12px; border-radius: 9px; border: none; background: #1E40AF; color: #ffffff;
+    padding: 8px 12px; border-radius: 9px; border: none; background: #2563EB; color: #ffffff;
     font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 4px; min-height: 38px;
   }
   .small-rm-btn {
@@ -174,7 +191,7 @@
 
   .btn-wide-primary {
     display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 10px; border: none;
-    background: #1E40AF; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
+    background: #2563EB; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
   }
   .btn-wide-green {
     display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 10px; border: none;
@@ -210,27 +227,28 @@
   .plate-action-item:hover { background: #f8fafc; }
   .plate-action-item.danger { color: #DC2626; border-color: #fecaca; background: #fef2f2; }
 
-  .action-hint { text-align: left; font-size: 12px; font-weight: 700; color: #1E40AF; margin-bottom: 4px; min-height: 16px; }
+  .action-hint { text-align: left; font-size: 12px; font-weight: 700; color: #2563EB; margin-bottom: 4px; min-height: 16px; }
   .past-period-note {
     font-size: 12px; font-weight: 600; color: #2563EB; background: transparent;
     border: none; padding: 2px 0 8px 0; margin-bottom: 4px; line-height: 1.45;
   }
   .note-prefix-red { color: #DC4545; font-weight: 800; }
   .link-inline-btn {
-    background: none; border: none; color: #1E40AF; font-size: 12px; font-weight: 700;
+    background: none; border: none; color: #2563EB; font-size: 12px; font-weight: 700;
     text-decoration: underline; cursor: pointer; padding: 4px 0;
   }
 
   .empty-att-cta { text-align: center; padding: 22px 12px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #ffffff; }
-  .item-row-card {
+
+  /* Bright Subject Cards (clickable anywhere, no Open button) */
+  .bright-subject-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 13px 14px; border-radius: 12px; border: none; margin-bottom: 10px;
+    padding: 14px 16px; border-radius: 12px; background: #ffffff;
+    border: 1px solid #e2e8f0; border-left: 5px solid #2563EB;
+    margin-bottom: 10px; cursor: pointer;
   }
-  .item-row-title { font-size: 14.5px; font-weight: 800; color: #ffffff; min-width: 0; flex: 1; }
-  .open-color-btn {
-    padding: 8px 16px; border-radius: 8px; border: none; background: #ffffff;
-    font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-  }
+  .bright-subject-card:hover { background: #f8fafc; }
+  .bright-subject-title { font-size: 14.5px; font-weight: 800; color: #0F172A; min-width: 0; flex: 1; }
 
   .trash-row-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
@@ -271,7 +289,7 @@
 
   .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .cal-nav-btn {
-    background: #15803D; color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px;
+    background: #2563EB; color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px;
     font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
   .cal-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -290,12 +308,12 @@
 
   .all-btn-full {
     width: 100%; padding: 10px 12px; border-radius: 9px; border: none;
-    background: #15803D; color: #ffffff;
+    background: #2563EB; color: #ffffff;
     font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; margin-bottom: 8px;
   }
   .months-3col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .uniform-period-btn {
-    width: 100%; padding: 9px 6px; border-radius: 8px; border: none; background: #15803D;
+    width: 100%; padding: 9px 6px; border-radius: 8px; border: none; background: #2563EB;
     color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
   }
 
@@ -306,24 +324,14 @@
   }
   .gsheet-title-wrap { min-width: 0; flex: 1; }
   .gsheet-sub-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gsheet-userid-line { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-  .sheet-white-btn {
-    width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
-    background: #ffffff; color: #0F172A; font-size: 15px; font-weight: 800;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .sheet-trans-btn {
-    width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45);
-    background: rgba(255,255,255,0.14); color: #ffffff; font-size: 15px; font-weight: 800;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
+  .gsheet-userid-line { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 
   .edit-drawer { display: none; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
   .edit-drawer.open { display: block; }
   .drawer-heading-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
     font-size: 15px; font-weight: 800; color: #ffffff;
-    background: #1E293B; border-radius: 8px; padding: 6px 8px 6px 12px;
+    background: #2563EB; border-radius: 8px; padding: 6px 8px 6px 12px;
   }
   .drawer-icon-del-btn {
     width: 32px; height: 32px; border-radius: 8px; border: none; background: #ffffff;
@@ -358,7 +366,7 @@
 
   .student-plain-mark { color: #111827; font-weight: 800; font-size: 12px; }
   .student-college-banner {
-    font-size: 20px; font-weight: 900; color: #0F294A; white-space: nowrap;
+    font-size: 20px; font-weight: 900; color: #0F172A; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
   }
   .student-stat-grid {
@@ -380,7 +388,7 @@
 
   .floating-qr-fab {
     position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
-    border-radius: 50%; border: none; background: #1E293B; color: #ffffff;
+    border-radius: 50%; border: none; background: #2563EB; color: #ffffff;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22); display: none;
     align-items: center; justify-content: center; cursor: pointer; z-index: 1200;
   }
@@ -391,7 +399,7 @@
     background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
     padding: 10px; cursor: pointer; text-align: left;
   }
-  .stat-tile.active { border-color: #1E40AF; background: #EBF2FF; }
+  .stat-tile.active { border-color: #2563EB; background: #eff6ff; }
   .stat-tile-lbl { font-size: 11px; font-weight: 700; color: #475569; }
   .stat-tile-val { font-size: 18px; font-weight: 800; color: #0F172A; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
@@ -401,7 +409,7 @@
   }
   .admin-row-main { font-size: 13.5px; font-weight: 800; color: #0F172A; }
   .admin-row-sub { font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px; }
-  .admin-row-meta { font-size: 11px; font-weight: 700; color: #1E40AF; margin-top: 2px; }
+  .admin-row-meta { font-size: 11px; font-weight: 700; color: #2563EB; margin-top: 2px; }
 
   .report-preview-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 10px; color: #0F172A; }
   .preview-hero-card { color: #ffffff; padding: 12px; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
@@ -423,8 +431,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <a href="https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z" target="_blank" rel="noopener noreferrer" id="portalHomeLink" class="home-btn">Join</a>
-      <button type="button" id="portalBackBtn" class="back-btn" style="display:none;" onclick="goBackView()">← Back</button>
+      <button type="button" id="portalBackBtn" class="back-btn" style="display:none;" onclick="goBackView()">←</button>
     </div>
   </div>
 
@@ -433,35 +440,35 @@
     <div class="side-drawer-panel" onclick="event.stopPropagation()">
       <div>
         <div class="drawer-top-profile">
-          <div style="flex:1;">
-            <div class="drawer-brand-badge">EC</div>
-            <div id="drawerWelcomeText" class="drawer-welcome-txt">Welcome</div>
+          <div class="drawer-brand-chip">
+            <span>EC</span>
+            <span>Diploma Attendance</span>
           </div>
-          <button type="button" class="drawer-close-btn" onclick="closeTopDrawerMenu()" aria-label="Close menu">×</button>
+          <button type="button" class="drawer-close-large" onclick="closeTopDrawerMenu()" aria-label="Close menu">×</button>
         </div>
 
         <div class="drawer-nav-list">
           <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();setView('view-subjects', false);">
-            <span>Home</span>
+            <span>🏠</span><span>Home</span>
           </button>
           <button type="button" id="drawerAddBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAddEntryView();">
-            <span>Add New Attendance Sheet</span>
+            <span>➕</span><span>Add New Attendance Sheet</span>
           </button>
           <div id="drawerSubjectActions"></div>
           <button type="button" id="drawerStudentAddBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">
-            <span>Add Your Attendance</span>
+            <span>🎓</span><span>Add Your Attendance</span>
           </button>
           <button type="button" id="drawerAdminBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">
-            <span>Admin Panel</span>
-          </button>
-          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAccountView();">
-            <span>My Profile</span>
+            <span>🛡️</span><span>Admin Panel</span>
           </button>
           <button type="button" id="drawerTrashBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openTrashView();">
-            <span>Trash</span>
+            <span>🗑️</span><span>Trash</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAccountView();">
+            <span>👤</span><span>My Profile</span>
           </button>
           <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openChangePasswordView();">
-            <span>Change Password</span>
+            <span>🔒</span><span>Change Password</span>
           </button>
         </div>
 
@@ -474,7 +481,9 @@
         </div>
       </div>
 
-      <button type="button" class="drawer-logout-btn" onclick="closeTopDrawerMenu();logoutUser();">Logout</button>
+      <button type="button" class="drawer-logout-btn" onclick="closeTopDrawerMenu();logoutUser();">
+        <span>↪</span><span>Logout</span>
+      </button>
     </div>
   </div>
 
@@ -482,26 +491,26 @@
   <div id="threeDotPlateBackdrop" class="plate-backdrop" onclick="handlePlateBackdropClick(event)">
     <div class="plate-sheet" onclick="event.stopPropagation()">
       <div class="plate-header">
-        <span class="plate-title">Sheet Options</span>
+        <span class="plate-title">Options</span>
         <button type="button" class="plate-close-btn" onclick="closeThreeDotMenu()" aria-label="Close">×</button>
       </div>
       <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openCommaPageView();">
-        <span>Quick Entry</span><span>→</span>
+        <span>⚡ Quick Entry</span><span>→</span>
       </button>
       <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">
-        <span>Student Fields Settings</span><span>→</span>
+        <span>🧩 Student Fields Settings</span><span>→</span>
       </button>
       <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">
-        <span>Send PDF to Email</span><span>→</span>
+        <span>📄 Send PDF to Email</span><span>→</span>
       </button>
       <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">
-        <span>Send Sheet to Email</span><span>→</span>
+        <span>📊 Send Sheet to Email</span><span>→</span>
       </button>
       <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">
-        <span>Send Student Details to Email</span><span>→</span>
+        <span>✉️ Send Student Details to Email</span><span>→</span>
       </button>
       <button type="button" class="plate-action-item danger" onclick="closeThreeDotMenu();logoutUser();">
-        <span>Logout</span><span>→</span>
+        <span>↪ Logout</span><span>→</span>
       </button>
     </div>
   </div>
@@ -531,7 +540,7 @@
         <input type="password" id="loginPassInput" class="inp" placeholder="Enter Password" required>
 
         <div id="deviceVerifyWrap" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:8px;">
-          <div class="lbl" style="color:#1E40AF;">New Device Verification</div>
+          <div class="lbl" style="color:#2563EB;">New Device Verification</div>
           <label class="lbl" for="deviceVerifyCodeInput">Email Verification Code *</label>
           <input type="text" id="deviceVerifyCodeInput" class="inp" placeholder="Enter 6-Digit Code">
           <label class="lbl" for="deviceTrustModeSelect">Device Access Duration *</label>
@@ -611,7 +620,7 @@
     </div>
   </div>
 
-  <!-- 2. ATTENDANCE LIST / STUDENT SCANNER MAIN VIEW -->
+  <!-- 2. ATTENDANCE LIST / STUDENT SCANNER VIEW -->
   <div id="view-subjects" class="view-page">
     <div id="studentPrimaryScannerBox" class="card-box" style="display:none;">
       <div class="sec-head">QR Scan</div>
@@ -619,12 +628,7 @@
       <div id="studentScanResultMsg" class="action-hint" style="margin-top:8px;"></div>
     </div>
 
-    <div class="card-box">
-      <div class="sec-head">
-        <span>Attendance</span>
-      </div>
-      <div id="entriesListWrap"></div>
-    </div>
+    <div id="entriesListWrap"></div>
   </div>
 
   <!-- 2B. TRASH VIEW -->
@@ -635,10 +639,10 @@
     </div>
   </div>
 
-  <!-- 2C. EDIT ACCOUNT VIEW -->
+  <!-- 2C. MY PROFILE VIEW -->
   <div id="view-account" class="view-page">
     <div class="card-box">
-      <div class="sec-head">Edit Account</div>
+      <div class="sec-head">My Profile</div>
       <label class="lbl" for="accNameInput">Name *</label>
       <input type="text" id="accNameInput" class="inp" placeholder="Enter Name">
 
@@ -647,6 +651,12 @@
 
       <label class="lbl" for="accDesignationInput">Designation *</label>
       <input type="text" id="accDesignationInput" class="inp" placeholder="Enter Designation">
+
+      <label class="lbl">Password</label>
+      <div class="profile-pass-row">
+        <span class="profile-pass-masked">••••••••</span>
+        <button type="button" class="profile-pass-edit-btn" onclick="openChangePasswordView()" aria-label="Change Password">✏️</button>
+      </div>
 
       <div id="profileMsg" class="action-hint"></div>
       <button type="button" id="saveProfileBtn" class="btn-wide-green" onclick="saveProfileChanges()">Save Profile</button>
@@ -913,13 +923,13 @@
   <!-- 5. GOOGLE SHEET STYLE ATTENDANCE VIEW -->
   <div id="view-sheet" class="view-page">
     <div id="sheetColorfulHeader" class="gsheet-topbar">
-      <button type="button" class="sheet-white-btn" onclick="goBackView()">←</button>
+      <button type="button" class="sheet-plain-back-btn" onclick="goBackView()" aria-label="Back">←</button>
       <div class="gsheet-title-wrap">
         <div id="sheetTitleLine" class="gsheet-sub-name">Subject</div>
         <div id="sheetUserIdLine" class="gsheet-userid-line">User ID: </div>
       </div>
-      <button type="button" id="sheetPencilBtn" class="sheet-trans-btn" onclick="togglePencilEdit()">✏️</button>
-      <button type="button" id="sheetDotsBtn" class="sheet-white-btn" onclick="toggleThreeDotMenu()">⋮</button>
+      <button type="button" id="sheetPencilBtn" class="sheet-plain-pencil-btn" onclick="togglePencilEdit()" aria-label="Edit student">✏️</button>
+      <button type="button" id="sheetDotsBtn" class="sheet-plain-dots-btn" onclick="toggleThreeDotMenu()" aria-label="More options">⋮</button>
     </div>
 
     <div id="studentPersonalSummaryCard" class="card-box" style="display:none;margin-bottom:8px;"></div>
@@ -1041,16 +1051,9 @@
     </div>
   </div>
 
-  <!-- BOTTOM-RIGHT QR ICON BUTTON -->
-  <button type="button" id="floatingQrIconBtn" class="floating-qr-fab" onclick="handleFloatingQrIconClick()" aria-label="QR">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7"/>
-      <rect x="14" y="3" width="7" height="7"/>
-      <rect x="3" y="14" width="7" height="7"/>
-      <line x1="14" y1="14" x2="17" y2="14"/>
-      <line x1="21" y1="14" x2="21" y2="18"/>
-      <line x1="14" y1="18" x2="18" y2="21"/>
-    </svg>
+  <!-- BOTTOM-RIGHT ACTION / SCAN / MENU FAB -->
+  <button type="button" id="floatingQrIconBtn" class="floating-qr-fab" onclick="handleFloatingQrIconClick()" aria-label="Action">
+    <span id="fabInnerContent">⋮</span>
   </button>
 
 </div>
@@ -1319,29 +1322,29 @@
 
   const SUBJECT_THEMES = [
     { gradient: "#EA580C", borderBottom: "#C2410C", accentText: "#EA580C", solid: "#EA580C" },
-    { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
-    { gradient: "#4338CA", borderBottom: "#3730A3", accentText: "#4338CA", solid: "#4338CA" },
-    { gradient: "#B91C1C", borderBottom: "#991B1B", accentText: "#B91C1C", solid: "#B91C1C" },
-    { gradient: "#0369A1", borderBottom: "#075985", accentText: "#0369A1", solid: "#0369A1" },
-    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" },
-    { gradient: "#047857", borderBottom: "#065F46", accentText: "#047857", solid: "#047857" }
+    { gradient: "#0D9488", borderBottom: "#0F766E", accentText: "#0D9488", solid: "#0D9488" },
+    { gradient: "#4F46E5", borderBottom: "#4338CA", accentText: "#4F46E5", solid: "#4F46E5" },
+    { gradient: "#E11D48", borderBottom: "#BE123C", accentText: "#E11D48", solid: "#E11D48" },
+    { gradient: "#0284C7", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
+    { gradient: "#7C3AED", borderBottom: "#6D28D9", accentText: "#7C3AED", solid: "#7C3AED" },
+    { gradient: "#059669", borderBottom: "#047857", accentText: "#059669", solid: "#059669" }
   ];
 
   const CLASS_SCOPE_THEMES = [
-    { gradient: "#5B21B6", borderBottom: "#4C1D95", accentText: "#5B21B6", solid: "#5B21B6" },
-    { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
-    { gradient: "#9F1239", borderBottom: "#881337", accentText: "#9F1239", solid: "#9F1239" },
-    { gradient: "#1E40AF", borderBottom: "#1E3A8A", accentText: "#1E40AF", solid: "#1E40AF" }
+    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" },
+    { gradient: "#0D9488", borderBottom: "#0F766E", accentText: "#0D9488", solid: "#0D9488" },
+    { gradient: "#BE123C", borderBottom: "#9F1239", accentText: "#BE123C", solid: "#BE123C" },
+    { gradient: "#1D4ED8", borderBottom: "#1E40AF", accentText: "#1D4ED8", solid: "#1D4ED8" }
   ];
 
   const OTHERS_SCOPE_THEMES = [
-    { gradient: "#0369A1", borderBottom: "#075985", accentText: "#0369A1", solid: "#0369A1" },
-    { gradient: "#BE123C", borderBottom: "#9F1239", accentText: "#BE123C", solid: "#BE123C" },
-    { gradient: "#3F6212", borderBottom: "#365314", accentText: "#3F6212", solid: "#3F6212" },
-    { gradient: "#92400E", borderBottom: "#78350F", accentText: "#92400E", solid: "#92400E" }
+    { gradient: "#0284C7", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
+    { gradient: "#DB2777", borderBottom: "#BE185D", accentText: "#DB2777", solid: "#DB2777" },
+    { gradient: "#65A30D", borderBottom: "#4D7C0F", accentText: "#65A30D", solid: "#65A30D" },
+    { gradient: "#D97706", borderBottom: "#B45309", accentText: "#D97706", solid: "#D97706" }
   ];
 
-  const DEFAULT_PORTAL_GRADIENT = "#1E293B";
+  const DEFAULT_PORTAL_GRADIENT = "#2563EB";
 
   function getEntryScope(item) {
     const s = String((item && item.attendanceScope) || "subject").trim().toLowerCase();
@@ -1367,50 +1370,34 @@
 
   function updateFloatingQrVisibility(viewId) {
     const fab = document.getElementById("floatingQrIconBtn");
-    if (!fab) return;
-    const item = getActiveEntry();
-    const isQrEntry = Boolean(item && item.entryMarkingMethod === "qr");
-    const allowedView = viewId === "view-sheet" || viewId === "view-calendar";
-    fab.classList.toggle("show", isQrEntry && allowedView);
-  }
+    const fabInner = document.getElementById("fabInnerContent");
+    if (!fab || !fabInner) return;
 
-  function handleFloatingQrIconClick() {
-    const item = getActiveEntry();
-    if (!item || item.entryMarkingMethod !== "qr") return;
-    if (isStudentUser(store.currentUser)) {
-      openStudentScanView();
+    if (isStudentUser(store.currentUser) && viewId === "view-subjects") {
+      fabInner.innerText = "📷";
+      fab.classList.add("show");
       return;
     }
-    openQrGeneratorScreen();
+
+    if (viewId === "view-calendar") {
+      fabInner.innerText = "⋮";
+      fab.classList.add("show");
+      return;
+    }
+
+    fab.classList.remove("show");
   }
 
-  async function openStudentScanView() {
-    document.getElementById("qrScreenHeading").innerText = "QR Scan";
-    document.getElementById("qrTeacherDurationWrap").style.display = "none";
-    setView("view-qr-generator", true);
-    await mountScannerIntoContainer("qrDirectVisualBox", "qrCameraStatus");
-  }
-
-  function openQrGeneratorScreen() {
-    stopStudentQrCamera();
-    const item = getActiveEntry();
-    if (!item) return;
-    document.getElementById("qrScreenHeading").innerText = "QR Code";
-    document.getElementById("qrTeacherDurationWrap").style.display = "block";
-    document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
-    document.getElementById("qrDirectVisualBox").innerHTML = "";
-    setView("view-qr-generator", true);
-  }
-
-  function renderDirectQrVisual() {
-    const item = getActiveEntry();
-    const box = document.getElementById("qrDirectVisualBox");
-    if (!item || !box) return;
-    const sec = Math.max(15, Math.min(300, parseInt(document.getElementById("selQrScreenDuration").value, 10) || 60));
-    const dt = store.selectedDate || toIso(new Date());
-    const payload = JSON.stringify({ entryId: item.id, uniqueId: item.uniqueId, date: dt, validSec: sec, issuedAt: Date.now() });
-    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
-    box.innerHTML = `<img src="${esc(qrApiUrl)}" alt="QR Code" style="width:220px;height:220px;border-radius:12px;">`;
+  async function handleFloatingQrIconClick() {
+    const curView = store.stack[store.stack.length - 1];
+    if (isStudentUser(store.currentUser) && curView === "view-subjects") {
+      document.getElementById("studentPrimaryScannerBox").style.display = "block";
+      await mountScannerIntoContainer("studentMainScannerArea", "studentMainScanStatus");
+      return;
+    }
+    if (curView === "view-calendar") {
+      toggleThreeDotMenu();
+    }
   }
 
   function applyActiveSubjectTheme(viewId) {
@@ -2195,10 +2182,6 @@
   }
 
   function toggleTopDrawerMenu() {
-    const welcomeEl = document.getElementById("drawerWelcomeText");
-    if (welcomeEl) {
-      welcomeEl.innerText = (store.currentUser && store.currentUser.name) ? `Welcome, ${store.currentUser.name}` : "Welcome";
-    }
     rebuildDrawerSubjectButtons();
     document.getElementById("leftDrawerBackdrop").classList.toggle("open");
   }
@@ -2249,7 +2232,7 @@
   }
 
   function setView(viewId, push = true) {
-    if (viewId !== "view-qr-generator" && viewId !== "view-subjects") {
+    if (viewId !== "view-qr-generator") {
       stopStudentQrCamera();
     }
     const top = store.stack[store.stack.length - 1];
@@ -2262,31 +2245,23 @@
     closeTopDrawerMenu();
 
     const entry = getActiveEntry();
-    const homeEl = document.getElementById("portalHomeLink");
     const backEl = document.getElementById("portalBackBtn");
     const drawerBtn = document.getElementById("topMenuToggleBtn");
 
     drawerBtn.style.display = (viewId === "view-subjects" && store.currentUser) ? "inline-flex" : "none";
 
     if (viewId === "view-auth" || viewId === "view-subjects") {
-      homeEl.style.display = "inline-block";
       backEl.style.display = "none";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-      if (viewId === "view-subjects" && isStudentUser(store.currentUser)) {
-        document.getElementById("studentPrimaryScannerBox").style.display = "block";
-        mountScannerIntoContainer("studentMainScannerArea", "studentMainScanStatus");
-      } else {
+      if (viewId !== "view-subjects") {
         document.getElementById("studentPrimaryScannerBox").style.display = "none";
-        stopStudentQrCamera();
       }
     } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join"].includes(viewId)) {
-      homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
     } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-qr-generator", "view-student-fields"].includes(viewId)) {
-      homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = entry ? getEntryDisplayTitle(entry) : "Attendance";
       document.getElementById("portalSubLine").innerText = entry ? `User ID: ${entry.uniqueId}` : "";
@@ -2327,7 +2302,7 @@
     const msg = document.getElementById("fpStatusMsg");
     const btn = document.getElementById("sendResetCodeBtn");
     if (!email) return;
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Sending reset code...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Sending reset code...";
     try {
       const res = await apiCall({ action: "forgot_password", email });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -2344,7 +2319,7 @@
     const msg = document.getElementById("fpStatusMsg");
     const btn = document.getElementById("confirmResetPassBtn");
     if (!email || !code || !newPassword) return;
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Updating password...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Updating password...";
     try {
       const res = await apiCall({ action: "reset_password", email, code, newPassword });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -2372,7 +2347,7 @@
     const confirmPassword = document.getElementById("regConfirmPassInput").value;
     const deviceId = getOrCreateDeviceId();
     if (password !== confirmPassword) { msg.style.color = "#DC4545"; msg.innerText = "Passwords do not match."; return; }
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Registering...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Registering...";
     try {
       const res = await apiCall({ action: "register_user", name, mobile, email, designation, password, confirmPassword, deviceId });
       if (!res.ok) { msg.style.color = "#DC4545"; msg.innerText = res.error || "Registration failed."; return; }
@@ -2392,13 +2367,13 @@
     const identifier = document.getElementById("loginIdentifierInput").value.trim();
     const password = document.getElementById("loginPassInput").value;
     const deviceId = getOrCreateDeviceId();
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Logging in...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Logging in...";
     try {
       const res = await apiCall({ action: "login_user", identifier, password, deviceId });
       if (res && res.requiresDeviceVerification) {
         store.pendingDeviceAuth = { identifier, password, deviceId };
         document.getElementById("deviceVerifyWrap").style.display = "block";
-        msg.style.color = "#1E40AF";
+        msg.style.color = "#2563EB";
         msg.innerText = res.message || "Verification code sent to your email.";
         return;
       }
@@ -2420,7 +2395,7 @@
     const trustMode = document.getElementById("deviceTrustModeSelect").value || "temporary";
     const msg = document.getElementById("authLoginMsg");
     if (!code) return;
-    msg.style.color = "#1E40AF"; msg.innerText = "Verifying device...";
+    msg.style.color = "#2563EB"; msg.innerText = "Verifying device...";
     try {
       const res = await apiCall({
         action: "verify_device_login",
@@ -2535,7 +2510,7 @@
   async function openAdminPanelView() {
     if (!isAdminUser(store.currentUser)) return;
     const statusEl = document.getElementById("adminStatusMsg");
-    statusEl.style.color = "#1E40AF";
+    statusEl.style.color = "#2563EB";
     statusEl.innerText = "Loading admin analytics...";
     setView("view-admin", true);
     try {
@@ -2644,7 +2619,7 @@
     if (!store.currentUser) return;
     const btn = document.getElementById("saveProfileBtn");
     const msg = document.getElementById("profileMsg");
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Saving...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Saving...";
     try {
       const res = await apiCall({
         action: "update_profile", userId: store.currentUser.id,
@@ -2675,7 +2650,7 @@
     const msg = document.getElementById("changePassMsg");
     if (!oldPassword || !newPassword || !confirmNewPassword) return;
     if (newPassword !== confirmNewPassword) { msg.style.color = "#DC4545"; msg.innerText = "New password and confirm password do not match."; return; }
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Updating...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Updating...";
     try {
       const res = await apiCall({ action: "change_password", userId: store.currentUser.id, oldPassword, newPassword });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -3040,7 +3015,7 @@
       typeLabel, sessionText, academicSession, startDate, endDate, markingConfig, students, records: mergedRecords
     };
 
-    btn.disabled = true; msg.style.color = "#1E40AF"; msg.innerText = "Saving...";
+    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Saving...";
     try {
       const res = await apiCall({
         action: "save_entry", userId: store.currentUser.id, userName: store.currentUser.name,
@@ -3078,9 +3053,11 @@
 
     if (!list.length) {
       wrap.innerHTML = `
-        <div class="empty-att-cta">
-          <div style="font-size:15px;font-weight:800;color:#0F172A;margin-bottom:10px;">Add your attendance</div>
-          ${canAdd ? `<button type="button" class="btn-wide-green" onclick="openAddEntryView()">+ Add</button>` : ``}
+        <div class="card-box">
+          <div class="empty-att-cta">
+            <div style="font-size:15px;font-weight:800;color:#0F172A;margin-bottom:10px;">Add your attendance</div>
+            ${canAdd ? `<button type="button" class="btn-wide-green" onclick="openAddEntryView()">+ Add</button>` : ``}
+          </div>
         </div>
       `;
       return;
@@ -3089,9 +3066,9 @@
     wrap.innerHTML = list.map((item, i) => {
       const th = getSubjectTheme(Object.assign({}, item, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : i }));
       return `
-        <div class="item-row-card" style="background:${th.solid};">
-          <div class="item-row-title">${esc(getEntryDisplayTitle(item))}</div>
-          <button type="button" class="open-color-btn" style="color:${th.accentText};" onclick="openEntryCalendar('${esc(item.id)}')">Open</button>
+        <div class="bright-subject-card" style="border-left-color:${th.solid};" onclick="openEntryCalendar('${esc(item.id)}')">
+          <div class="bright-subject-title">${esc(getEntryDisplayTitle(item))}</div>
+          <span style="font-size:14px;font-weight:800;color:${th.accentText};">→</span>
         </div>
       `;
     }).join("");
@@ -3608,7 +3585,7 @@
     const emailIncludeOption = document.getElementById("emailIncludeSelect").value || "both";
     const dates = getSelectedReportDates(item);
 
-    btn.disabled = true; statusEl.style.color = "#1E40AF";
+    btn.disabled = true; statusEl.style.color = "#2563EB";
     statusEl.innerText = store.emailDispatchMode === "sheet" ? "Generating and sending Sheet..." : "Generating and sending PDF...";
     try {
       const res = await apiCall({
