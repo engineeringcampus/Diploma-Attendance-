@@ -304,8 +304,20 @@
   .pa-p-manual { background: #111827; color: #ffffff; }
   .pa-a { background: #DC2626; color: #ffffff; }
 
+  .floating-qr-fab {
+    position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
+    border-radius: 50%; border: none; background: #0F294A; color: #ffffff;
+    box-shadow: 0 8px 18px rgba(15, 41, 74, 0.35); display: none;
+    align-items: center; justify-content: center; cursor: pointer; z-index: 1200;
+  }
+  .floating-qr-fab.show { display: inline-flex; }
+
   .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-  .stat-tile { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px; }
+  .stat-tile {
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    padding: 10px; cursor: pointer; text-align: left;
+  }
+  .stat-tile.active { border-color: #1E40AF; background: #EBF2FF; }
   .stat-tile-lbl { font-size: 11px; font-weight: 800; color: #475569; }
   .stat-tile-val { font-size: 18px; font-weight: 900; color: #0F294A; margin-top: 2px; }
 
@@ -508,10 +520,7 @@
       <div class="sec-head">Admin Panel</div>
       <div id="adminSummaryTiles" class="stats-grid"></div>
       <div id="adminStatusMsg" class="action-hint"></div>
-      <div class="sec-head" style="margin-top:8px;">Registered Users</div>
-      <div id="adminUsersListWrap"></div>
-      <div class="sec-head" style="margin-top:12px;">All Attendance Sheets</div>
-      <div id="adminEntriesListWrap"></div>
+      <div id="adminSelectedDetailsWrap"></div>
     </div>
   </div>
 
@@ -639,7 +648,7 @@
         <label class="lbl" for="selEntryMarkingMethod">Attendance Entry Method *</label>
         <select id="selEntryMarkingMethod" class="sel" onchange="toggleQrConfigWrap()">
           <option value="manual">Manual Entry</option>
-          <option value="qr">QR Attendance</option>
+          <option value="qr">QR Code</option>
         </select>
 
         <div id="qrModeSettingsWrap" style="display:none;">
@@ -863,8 +872,20 @@
     </div>
   </div>
 
+  <!-- BOTTOM-RIGHT QR ICON BUTTON -->
+  <button type="button" id="floatingQrIconBtn" class="floating-qr-fab" onclick="handleFloatingQrIconClick()" aria-label="QR">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7"/>
+      <rect x="14" y="3" width="7" height="7"/>
+      <rect x="3" y="14" width="7" height="7"/>
+      <line x1="14" y1="14" x2="17" y2="14"/>
+      <line x1="21" y1="14" x2="21" y2="18"/>
+      <line x1="14" y1="18" x2="18" y2="21"/>
+    </svg>
+  </button>
+
 <script>
-  const SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwL-vVH_MJZSA-CA7auPhyG_PQfElTxP-iuX3gglpS7LYwCfQJuVlRNeQQhZxI1vWEvRQ/exec";
+  const SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzWDHe9_L8_ERCNRdw0grK9cLi41-TTXjuQzeFvbNe_xyKArdme3djJvUUXUfB94p4h/exec";
   const ADMIN_EMAIL = "engineeringcampus.in@gmail.com";
   const PORTAL_LINK = "https://sites.google.com/view/engineeringcampus/diploma-attendance";
   const WHATSAPP_CHANNEL_LINK = "https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z";
@@ -1030,6 +1051,28 @@
     }
     const idx = typeof idxOrItem === "number" ? idxOrItem : 0;
     return SUBJECT_THEMES[Math.abs(idx) % SUBJECT_THEMES.length];
+  }
+
+  function updateFloatingQrVisibility(viewId) {
+    const fab = document.getElementById("floatingQrIconBtn");
+    if (!fab) return;
+    const item = getActiveEntry();
+    const show = Boolean(item && item.entryMarkingMethod === "qr" && (viewId === "view-sheet" || viewId === "view-calendar"));
+    fab.classList.toggle("show", show);
+  }
+
+  async function handleFloatingQrIconClick() {
+    const item = getActiveEntry();
+    if (!item || item.entryMarkingMethod !== "qr") return;
+    if (store.stack[store.stack.length - 1] !== "view-sheet") {
+      openSheetForDate(store.selectedDate || toIso(new Date()));
+    }
+    if (isStudentUser(store.currentUser)) {
+      document.getElementById("qrSessionBox").style.display = "block";
+      document.getElementById("studentScanTokenInput").focus();
+    } else {
+      await generateQrSessionForActiveEntry();
+    }
   }
 
   function applyActiveSubjectTheme(viewId) {
@@ -1483,7 +1526,9 @@
     selectedMonthYm: "",
     emailDispatchMode: "pdf",
     pendingDeviceAuth: null,
-    qrSession: null
+    qrSession: null,
+    adminDashboardData: null,
+    adminSelectedCard: "users"
   };
 
   function isAdminUser(user) {
@@ -1767,6 +1812,7 @@
     }
 
     applyActiveSubjectTheme(viewId);
+    updateFloatingQrVisibility(viewId);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -2002,7 +2048,7 @@
     saveUserToLocalStorage(null);
     store.currentUser = null; store.entries = []; store.deletedEntries = [];
     store.activeEntryId = ""; store.editingEntryId = ""; store.expandedDrawerEntryId = "";
-    store.pendingDeviceAuth = null; store.qrSession = null;
+    store.pendingDeviceAuth = null; store.qrSession = null; store.adminDashboardData = null;
     store.stack = ["view-auth"]; setView("view-auth", false);
   }
 
@@ -2020,48 +2066,73 @@
         return;
       }
       statusEl.innerText = "";
-      renderAdminDashboard(res);
+      store.adminDashboardData = res;
+      renderAdminDashboard();
     } catch (e) {
       statusEl.style.color = "#DC4545";
       statusEl.innerText = "Connection error: " + (e && e.message ? e.message : "");
     }
   }
 
-  function renderAdminDashboard(data) {
+  function selectAdminCard(cardKey) {
+    store.adminSelectedCard = cardKey;
+    renderAdminDashboard();
+  }
+
+  function renderAdminDashboard() {
+    const data = store.adminDashboardData || {};
     const users = Array.isArray(data.users) ? data.users : [];
+    const studentUsers = users.filter(u => String(u.designation || "").trim().toLowerCase() === "student");
     const entries = Array.isArray(data.entries) ? data.entries.filter(x => !x.inTrash) : [];
-    const counts = { subject: 0, class: 0, others: 0 };
-    entries.forEach(en => {
-      const sc = getEntryScope(en);
-      counts[sc] = (counts[sc] || 0) + 1;
-    });
 
-    document.getElementById("adminSummaryTiles").innerHTML = `
-      <div class="stat-tile"><div class="stat-tile-lbl">Total Registered</div><div class="stat-tile-val">${users.length}</div></div>
-      <div class="stat-tile"><div class="stat-tile-lbl">Subject-wise</div><div class="stat-tile-val">${counts.subject}</div></div>
-      <div class="stat-tile"><div class="stat-tile-lbl">Branch / Semester-wise</div><div class="stat-tile-val">${counts.class}</div></div>
-      <div class="stat-tile"><div class="stat-tile-lbl">Others</div><div class="stat-tile-val">${counts.others}</div></div>
-    `;
+    const subjectEntries = entries.filter(en => getEntryScope(en) === "subject");
+    const classEntries = entries.filter(en => getEntryScope(en) === "class");
+    const othersEntries = entries.filter(en => getEntryScope(en) === "others");
 
-    document.getElementById("adminUsersListWrap").innerHTML = users.length ? users.map(u => `
-      <div class="card-box" style="padding:10px;margin-bottom:8px;">
-        <div style="font-size:13.5px;font-weight:900;">${esc(u.name || "-")} (${esc(u.designation || "-")})</div>
-        <div style="font-size:12px;color:#334155;">Email: ${esc(u.email || "-")} | Mobile: ${esc(u.mobile || "-")}</div>
-        <div style="font-size:11.5px;color:#1E40AF;font-weight:700;">ID: ${esc(u.id || "-")} | Last Login: ${esc(u.lastLoginAt || "-")}</div>
-      </div>
-    `).join("") : `<div style="font-size:12.5px;color:#475569;">No users found.</div>`;
+    const uniqueUserIds = list => Array.from(new Set(list.map(x => String(x.userId || "").trim()).filter(Boolean)));
 
-    document.getElementById("adminEntriesListWrap").innerHTML = entries.length ? entries.map(en => {
-      const sc = getEntryScope(en);
-      const modeLabel = sc === "class" ? "Branch / Semester-wise" : (sc === "others" ? "Others" : "Subject-wise");
-      return `
+    const cards = [
+      { key: "users", lbl: "Total Registered", val: users.length },
+      { key: "students", lbl: "Total Students", val: studentUsers.length },
+      { key: "subject", lbl: `Subject-wise (${uniqueUserIds(subjectEntries).length} Users)`, val: subjectEntries.length },
+      { key: "class", lbl: `Branch / Sem-wise (${uniqueUserIds(classEntries).length} Users)`, val: classEntries.length },
+      { key: "others", lbl: `Others (${uniqueUserIds(othersEntries).length} Users)`, val: othersEntries.length }
+    ];
+
+    document.getElementById("adminSummaryTiles").innerHTML = cards.map(c => `
+      <button type="button" class="stat-tile ${store.adminSelectedCard === c.key ? 'active' : ''}" onclick="selectAdminCard('${esc(c.key)}')">
+        <div class="stat-tile-lbl">${esc(c.lbl)}</div>
+        <div class="stat-tile-val">${c.val}</div>
+      </button>
+    `).join("");
+
+    const detWrap = document.getElementById("adminSelectedDetailsWrap");
+    if (store.adminSelectedCard === "users" || store.adminSelectedCard === "students") {
+      const targetList = store.adminSelectedCard === "students" ? studentUsers : users;
+      const heading = store.adminSelectedCard === "students" ? "Registered Students Details" : "All Registered Users Details";
+      detWrap.innerHTML = `<div class="sec-head">${esc(heading)}</div>` + (targetList.length ? targetList.map(u => `
         <div class="card-box" style="padding:10px;margin-bottom:8px;">
-          <div style="font-size:13.5px;font-weight:900;">${esc(getEntryDisplayTitle(en))} [${esc(modeLabel)}]</div>
-          <div style="font-size:12px;color:#334155;">College: ${esc(en.collegeName || "-")} | Branch: ${esc(en.branch || "-")} | Sem: ${esc(en.semester || "-")}</div>
-          <div style="font-size:11.5px;color:#0F294A;font-weight:700;">Students: ${(en.students && en.students.length) || 0} | Owner: ${esc(en.userEmail || en.userId || "-")}</div>
+          <div style="font-size:13.5px;font-weight:900;">${esc(u.name || "-")} (${esc(u.designation || "-")})</div>
+          <div style="font-size:12px;color:#334155;">Email: ${esc(u.email || "-")} | Mobile: ${esc(u.mobile || "-")}</div>
+          <div style="font-size:11.5px;color:#1E40AF;font-weight:700;">ID: ${esc(u.id || "-")} | Registered: ${esc(u.registeredAt || "-")} | Last Login: ${esc(u.lastLoginAt || "-")}</div>
         </div>
-      `;
-    }).join("") : `<div style="font-size:12.5px;color:#475569;">No attendance sheets found.</div>`;
+      `).join("") : `<div style="font-size:12.5px;color:#475569;">No records found.</div>`);
+      return;
+    }
+
+    const modeMap = {
+      subject: { title: "Subject-wise Attendance & Active Users", list: subjectEntries },
+      class: { title: "Branch / Semester-wise Attendance & Active Users", list: classEntries },
+      others: { title: "Others Attendance & Active Users", list: othersEntries }
+    };
+    const chosen = modeMap[store.adminSelectedCard] || modeMap.subject;
+    detWrap.innerHTML = `<div class="sec-head">${esc(chosen.title)}</div>` + (chosen.list.length ? chosen.list.map(en => `
+      <div class="card-box" style="padding:10px;margin-bottom:8px;">
+        <div style="font-size:13.5px;font-weight:900;">${esc(getEntryDisplayTitle(en))}</div>
+        <div style="font-size:12px;color:#334155;">College: ${esc(en.collegeName || "-")} (${esc(en.collegeCode || "-")}) | Branch: ${esc(en.branch || "-")} | Sem: ${esc(en.semester || "-")}</div>
+        <div style="font-size:11.5px;color:#0F294A;font-weight:700;">User: ${esc(en.userEmail || en.userId || "-")} | Students: ${(en.students && en.students.length) || 0} | Period: ${esc(en.startDate || "-")} to ${esc(en.endDate || "-")}</div>
+      </div>
+    `).join("") : `<div style="font-size:12.5px;color:#475569;">No attendance sheets found.</div>`);
   }
 
   function openAccountView() {
@@ -2736,7 +2807,7 @@
     box.style.display = "block";
     if (item.entryMarkingMethod !== "qr") {
       statusEl.style.color = "#DC4545";
-      statusEl.innerText = "Switch Attendance Entry Method to QR Attendance in sheet settings to generate QR.";
+      statusEl.innerText = "Switch Attendance Entry Method to QR Code in sheet settings to generate QR.";
       tokenEl.innerText = "";
       return;
     }
