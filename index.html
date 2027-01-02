@@ -152,7 +152,7 @@
     font-size: 12px; font-weight: 700; color: #2563EB; background: transparent;
     border: none; padding: 2px 0 8px 0; margin-bottom: 4px; line-height: 1.45;
   }
-  .note-prefix-red { color: #DC2626; font-weight: 900; }
+  .note-prefix-red { color: #DC4545; font-weight: 900; }
   .link-inline-btn {
     background: none; border: none; color: #1E40AF; font-size: 12px; font-weight: 800;
     text-decoration: underline; cursor: pointer; padding: 4px 0;
@@ -300,6 +300,19 @@
   .pa-p { background: #16A34A; color: #ffffff; }
   .pa-a { background: #DC2626; color: #ffffff; }
 
+  .student-plain-mark { color: #111827; font-weight: 800; font-size: 12px; }
+  .student-college-banner {
+    font-size: 20px; font-weight: 900; color: #0F294A; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
+  }
+  .student-stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px;
+  }
+  .student-stat-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
+    padding: 6px 8px; font-size: 12px; font-weight: 800; color: #0F294A;
+  }
+
   .floating-qr-fab {
     position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
     border-radius: 50%; border: none; background: #0F294A; color: #ffffff;
@@ -316,6 +329,14 @@
   .stat-tile.active { border-color: #1E40AF; background: #EBF2FF; }
   .stat-tile-lbl { font-size: 11px; font-weight: 800; color: #475569; }
   .stat-tile-val { font-size: 18px; font-weight: 900; color: #0F294A; margin-top: 2px; }
+
+  .admin-clean-row {
+    padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px;
+    margin-bottom: 8px; background: #ffffff;
+  }
+  .admin-row-main { font-size: 13.5px; font-weight: 900; color: #0F294A; }
+  .admin-row-sub { font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px; }
+  .admin-row-meta { font-size: 11px; font-weight: 700; color: #1E40AF; margin-top: 2px; }
 
   .report-preview-box { background: #ffffff; border: 1.5px solid #1E40AF; border-radius: 14px; padding: 10px; margin-top: 10px; color: #0F294A; }
   .preview-hero-card { background: linear-gradient(135deg, #0F294A 0%, #1E40AF 100%); color: #ffffff; padding: 12px; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
@@ -516,6 +537,7 @@
     <div class="card-box">
       <div class="sec-head">Admin Panel</div>
       <div id="adminSummaryTiles" class="stats-grid"></div>
+      <input type="text" id="adminSearchInput" class="inp" placeholder="Search by name, email, or title" oninput="renderAdminDashboard()">
       <div id="adminStatusMsg" class="action-hint"></div>
       <div id="adminSelectedDetailsWrap"></div>
     </div>
@@ -553,19 +575,21 @@
   <!-- 2H. QR TIMER & DIRECT QR SCREEN VIEW -->
   <div id="view-qr-generator" class="view-page">
     <div class="card-box">
-      <div class="sec-head">QR Code</div>
-      <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
-      <select id="selQrScreenDuration" class="sel">
-        <option value="15">15 Seconds</option>
-        <option value="30">30 Seconds</option>
-        <option value="45">45 Seconds</option>
-        <option value="60" selected>1 Minute</option>
-        <option value="120">2 Minutes</option>
-        <option value="180">3 Minutes</option>
-        <option value="240">4 Minutes</option>
-        <option value="300">5 Minutes</option>
-      </select>
-      <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
+      <div id="qrScreenHeading" class="sec-head">QR Code</div>
+      <div id="qrTeacherDurationWrap">
+        <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
+        <select id="selQrScreenDuration" class="sel">
+          <option value="15">15 Seconds</option>
+          <option value="30">30 Seconds</option>
+          <option value="45">45 Seconds</option>
+          <option value="60" selected>1 Minute</option>
+          <option value="120">2 Minutes</option>
+          <option value="180">3 Minutes</option>
+          <option value="240">4 Minutes</option>
+          <option value="300">5 Minutes</option>
+        </select>
+        <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
+      </div>
       <div id="qrDirectVisualBox" style="margin-top:14px;text-align:center;"></div>
     </div>
   </div>
@@ -1074,8 +1098,7 @@
     const item = getActiveEntry();
     const isQrEntry = Boolean(item && item.entryMarkingMethod === "qr");
     const allowedView = viewId === "view-sheet" || viewId === "view-calendar";
-    const show = isQrEntry && allowedView && (!isStudentUser(store.currentUser) ? true : true);
-    fab.classList.toggle("show", show);
+    fab.classList.toggle("show", isQrEntry && allowedView);
   }
 
   function handleFloatingQrIconClick() {
@@ -1089,15 +1112,17 @@
   }
 
   function openStudentScanView() {
-    document.getElementById("qrDirectVisualBox").innerHTML = `
-      <div style="font-size:13px;font-weight:800;color:#0F294A;">QR Scan</div>
-    `;
+    document.getElementById("qrScreenHeading").innerText = "QR Scan";
+    document.getElementById("qrTeacherDurationWrap").style.display = "none";
+    document.getElementById("qrDirectVisualBox").innerHTML = "";
     setView("view-qr-generator", true);
   }
 
   function openQrGeneratorScreen() {
     const item = getActiveEntry();
     if (!item) return;
+    document.getElementById("qrScreenHeading").innerText = "QR Code";
+    document.getElementById("qrTeacherDurationWrap").style.display = "block";
     document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
     document.getElementById("qrDirectVisualBox").innerHTML = "";
     setView("view-qr-generator", true);
@@ -2252,6 +2277,7 @@
 
   function renderAdminDashboard() {
     const data = store.adminDashboardData || {};
+    const q = String((document.getElementById("adminSearchInput") && document.getElementById("adminSearchInput").value) || "").trim().toLowerCase();
     const users = Array.isArray(data.users) ? data.users : [];
     const studentUsers = users.filter(u => String(u.designation || "").trim().toLowerCase() === "student");
     const entries = Array.isArray(data.entries) ? data.entries.filter(x => !x.inTrash) : [];
@@ -2259,15 +2285,14 @@
     const subjectEntries = entries.filter(en => getEntryScope(en) === "subject");
     const classEntries = entries.filter(en => getEntryScope(en) === "class");
     const othersEntries = entries.filter(en => getEntryScope(en) === "others");
-
     const uniqueUserIds = list => Array.from(new Set(list.map(x => String(x.userId || "").trim()).filter(Boolean)));
 
     const cards = [
       { key: "users", lbl: "Total Registered", val: users.length },
       { key: "students", lbl: "Total Students", val: studentUsers.length },
-      { key: "subject", lbl: `Subject-wise (${uniqueUserIds(subjectEntries).length} Users)`, val: subjectEntries.length },
-      { key: "class", lbl: `Branch / Sem-wise (${uniqueUserIds(classEntries).length} Users)`, val: classEntries.length },
-      { key: "others", lbl: `Others (${uniqueUserIds(othersEntries).length} Users)`, val: othersEntries.length }
+      { key: "subject", lbl: `Subject-wise (${uniqueUserIds(subjectEntries).length})`, val: subjectEntries.length },
+      { key: "class", lbl: `Branch / Sem-wise (${uniqueUserIds(classEntries).length})`, val: classEntries.length },
+      { key: "others", lbl: `Others (${uniqueUserIds(othersEntries).length})`, val: othersEntries.length }
     ];
 
     document.getElementById("adminSummaryTiles").innerHTML = cards.map(c => `
@@ -2279,29 +2304,36 @@
 
     const detWrap = document.getElementById("adminSelectedDetailsWrap");
     if (store.adminSelectedCard === "users" || store.adminSelectedCard === "students") {
-      const targetList = store.adminSelectedCard === "students" ? studentUsers : users;
-      const heading = store.adminSelectedCard === "students" ? "Registered Students Details" : "All Registered Users Details";
-      detWrap.innerHTML = `<div class="sec-head">${esc(heading)}</div>` + (targetList.length ? targetList.map(u => `
-        <div class="card-box" style="padding:10px;margin-bottom:8px;">
-          <div style="font-size:13.5px;font-weight:900;">${esc(u.name || "-")} (${esc(u.designation || "-")})</div>
-          <div style="font-size:12px;color:#334155;">Email: ${esc(u.email || "-")} | Mobile: ${esc(u.mobile || "-")}</div>
-          <div style="font-size:11.5px;color:#1E40AF;font-weight:700;">ID: ${esc(u.id || "-")} | Registered: ${esc(u.registeredAt || "-")} | Last Login: ${esc(u.lastLoginAt || "-")}</div>
+      const baseList = store.adminSelectedCard === "students" ? studentUsers : users;
+      const filteredUsers = q
+        ? baseList.filter(u => `${u.name} ${u.email} ${u.mobile} ${u.designation} ${u.id}`.toLowerCase().includes(q))
+        : baseList;
+      const heading = store.adminSelectedCard === "students" ? "Students" : "Registered Users";
+      detWrap.innerHTML = `<div class="sec-head">${esc(heading)}</div>` + (filteredUsers.length ? filteredUsers.map(u => `
+        <div class="admin-clean-row">
+          <div class="admin-row-main">${esc(u.name || "-")} — ${esc(u.designation || "-")}</div>
+          <div class="admin-row-sub">${esc(u.email || "-")} | ${esc(u.mobile || "-")}</div>
+          <div class="admin-row-meta">ID: ${esc(u.id || "-")} | Last Login: ${esc(u.lastLoginAt || "-")}</div>
         </div>
       `).join("") : `<div style="font-size:12.5px;color:#475569;">No records found.</div>`);
       return;
     }
 
     const modeMap = {
-      subject: { title: "Subject-wise Attendance & Active Users", list: subjectEntries },
-      class: { title: "Branch / Semester-wise Attendance & Active Users", list: classEntries },
-      others: { title: "Others Attendance & Active Users", list: othersEntries }
+      subject: { title: "Subject-wise", list: subjectEntries },
+      class: { title: "Branch / Semester-wise", list: classEntries },
+      others: { title: "Others", list: othersEntries }
     };
     const chosen = modeMap[store.adminSelectedCard] || modeMap.subject;
-    detWrap.innerHTML = `<div class="sec-head">${esc(chosen.title)}</div>` + (chosen.list.length ? chosen.list.map(en => `
-      <div class="card-box" style="padding:10px;margin-bottom:8px;">
-        <div style="font-size:13.5px;font-weight:900;">${esc(getEntryDisplayTitle(en))}</div>
-        <div style="font-size:12px;color:#334155;">College: ${esc(en.collegeName || "-")} (${esc(en.collegeCode || "-")}) | Branch: ${esc(en.branch || "-")} | Sem: ${esc(en.semester || "-")}</div>
-        <div style="font-size:11.5px;color:#0F294A;font-weight:700;">User: ${esc(en.userEmail || en.userId || "-")} | Students: ${(en.students && en.students.length) || 0} | Period: ${esc(en.startDate || "-")} to ${esc(en.endDate || "-")}</div>
+    const filteredEntries = q
+      ? chosen.list.filter(en => `${getEntryDisplayTitle(en)} ${en.collegeName} ${en.branch} ${en.semester} ${en.userEmail} ${en.userId}`.toLowerCase().includes(q))
+      : chosen.list;
+
+    detWrap.innerHTML = `<div class="sec-head">${esc(chosen.title)}</div>` + (filteredEntries.length ? filteredEntries.map(en => `
+      <div class="admin-clean-row">
+        <div class="admin-row-main">${esc(getEntryDisplayTitle(en))}</div>
+        <div class="admin-row-sub">${esc(en.collegeName || "-")} | ${esc(en.branch || "-")} | ${esc(formatSem(en.semester))}</div>
+        <div class="admin-row-meta">User: ${esc(en.userEmail || en.userId || "-")} | Students: ${(en.students && en.students.length) || 0}</div>
       </div>
     `).join("") : `<div style="font-size:12.5px;color:#475569;">No attendance sheets found.</div>`);
   }
@@ -3425,22 +3457,27 @@
       });
       const condTot = conductedDates.length;
       const pctVal = condTot > 0 ? ((pCnt / condTot) * 100).toFixed(1) : "0.0";
-      const subCodeHtml = scope === "subject" ? `<div><strong>Subject Code:</strong> ${esc(item.subjectCode || "-")}</div>` : "";
+      const subjectLineHtml = scope === "subject"
+        ? `<div><strong>Subject:</strong> ${esc(getEntryDisplayTitle(item))} (${esc(item.subjectCode || "-")})</div>`
+        : (isOthersScopeEntry(item) ? `<div><strong>Title:</strong> ${esc(getEntryDisplayTitle(item))}</div>` : ``);
+
       const extraDetailsHtml = visFields.map(f =>
         `<div><strong>${esc(f.label)}:</strong> ${esc(me ? getStudentFieldValue(me, f.key) : (f.key === "email" ? (store.currentUser.email || "-") : "-"))}</div>`
       ).join("");
 
       summaryBox.style.display = "block";
       summaryBox.innerHTML = `
-        <div style="font-size:14px;font-weight:900;color:#0F294A;margin-bottom:4px;">${esc(item.collegeName || "-")}</div>
-        <div style="font-size:12px;color:#334155;line-height:1.55;">
+        <div class="student-college-banner">${esc(item.collegeName || "-")}</div>
+        <div style="font-size:12.5px;color:#334155;line-height:1.6;">
           <div><strong>Branch:</strong> ${esc(item.branch || "-")} | <strong>Semester:</strong> ${esc(formatSem(item.semester))}</div>
-          <div><strong>${isOthersScopeEntry(item) ? "Title" : "Subject"}:</strong> ${esc(getEntryDisplayTitle(item))}</div>
-          ${subCodeHtml}
+          ${subjectLineHtml}
           ${extraDetailsHtml}
         </div>
-        <div style="font-size:12px;font-weight:800;color:#1E40AF;margin-top:6px;">
-          Total Conducted Classes: ${condTot} | Present: ${pCnt} | Absent: ${aCnt} | Percentage: ${pctVal}%
+        <div class="student-stat-grid">
+          <div class="student-stat-box">Total Conducted Classes: ${condTot}</div>
+          <div class="student-stat-box">Percentage: ${pctVal}%</div>
+          <div class="student-stat-box">Present: ${pCnt}</div>
+          <div class="student-stat-box">Absent: ${aCnt}</div>
         </div>
       `;
 
@@ -3448,11 +3485,10 @@
         const recMap = item.records && item.records[iso];
         const sp = getSpecialDay(recMap);
         const statusVal = sp ? formatSpecialLabel(sp) : (me ? getMarkStatus(recMap, me.rollNo) : "A");
-        const isP = statusVal === "P";
         return `
           <tr>
             <td>${esc(iso)}</td>
-            <td><span class="pa-btn ${isP ? 'pa-p' : 'pa-a'}">${esc(statusVal)}</span></td>
+            <td><span class="student-plain-mark">${esc(statusVal)}</span></td>
           </tr>
         `;
       }).join("");
