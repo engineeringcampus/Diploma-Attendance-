@@ -8,7 +8,7 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0 !important;
-    padding: 68px 0 56px 0 !important;
+    padding: 0 0 56px 0 !important;
     background: #f8fafc !important;
     background-color: #f8fafc !important;
     width: 100%;
@@ -19,11 +19,11 @@
   .app-shell {
     max-width: 520px;
     margin: 0 auto;
-    min-height: calc(100vh - 124px);
+    min-height: 100vh;
     background: #f8fafc;
   }
 
-  /* Always Fixed Rectangular Top Bar */
+  /* Fixed Rectangular Top Bar */
   .top-bar {
     position: fixed;
     top: 0;
@@ -100,9 +100,9 @@
     display: flex; align-items: flex-start; justify-content: space-between;
     padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;
   }
-  /* Borderless Large Logo */
+  /* Large Borderless Logo */
   .drawer-brand-logo {
-    width: 88px; height: 88px; object-fit: contain;
+    width: 110px; height: 110px; object-fit: contain;
     display: block; margin: 0 auto 8px auto;
     border: none; border-radius: 0; background: transparent;
   }
@@ -111,15 +111,14 @@
     background: transparent; border: none; color: #0F172A;
     font-size: 32px; line-height: 1; font-weight: 400; cursor: pointer; padding: 0 4px;
   }
-  .drawer-nav-list { display: flex; flex-direction: column; gap: 8px; }
+  .drawer-nav-list { display: flex; flex-direction: column; gap: 6px; }
   .drawer-nav-btn {
-    width: 100%; padding: 12px 10px; border: none; background: transparent;
-    color: #0F172A; font-size: 16px; font-weight: 800; cursor: pointer;
+    width: 100%; padding: 11px 10px; border: none; background: transparent;
+    color: #0F172A; font-size: 15.5px; font-weight: 800; cursor: pointer;
     text-align: left; border-radius: 9px; display: flex; align-items: center; gap: 12px;
   }
   .drawer-nav-btn:hover { background: #f1f5f9; }
 
-  /* Bottom-pinned Connect with us + Real WA/YT Icons + Logout */
   .drawer-bottom-section {
     margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0;
   }
@@ -135,7 +134,7 @@
     text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;
   }
 
-  .view-page { display: none; flex-direction: column; gap: 12px; padding: 8px 10px 0 10px; }
+  .view-page { display: none; flex-direction: column; gap: 12px; padding: 62px 10px 0 10px; }
   .view-page.active { display: flex; }
 
   .card-box {
@@ -169,9 +168,9 @@
   .txtarea { min-height: 82px; resize: vertical; }
   .inp:focus, .sel:focus, .txtarea:focus { border-color: #163A8A; }
 
-  /* 16 Color Swatch Picker Grid */
+  /* Theme Swatch Grid */
   .color-swatch-grid {
-    display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 10px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
   }
   .color-swatch-btn {
     height: 30px; border-radius: 7px; border: 2px solid transparent; cursor: pointer; padding: 0;
@@ -205,7 +204,7 @@
     background: #15803D; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
   }
 
-  /* Compact Bottom-Right Popover (no close X, no extra whitespace, toggleable) */
+  /* Compact Bottom-Right Popover */
   .compact-popover-backdrop {
     display: none; position: fixed; inset: 0; background: transparent;
     z-index: 1150;
@@ -225,9 +224,9 @@
   }
   .compact-menu-btn.red { background: #DC2626; color: #ffffff; }
 
-  /* Colorful Sheet Top Action Buttons (Edit, Duplicate, Delete) */
+  /* Colorful Calendar Top Action Buttons (Edit, Duplicate, Delete) */
   .sheet-top-actions-pop {
-    display: none; position: fixed; top: 58px; right: 10px;
+    display: none; position: fixed; top: 56px; right: 10px;
     background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
     padding: 6px; z-index: 1500; flex-direction: column; gap: 5px;
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
@@ -468,11 +467,11 @@
     </div>
     <div class="header-actions">
       <button type="button" id="sheetPencilBtn" class="plain-back-btn" style="display:none;" onclick="togglePencilEdit()" aria-label="Edit student">✏️</button>
-      <button type="button" id="sheetTopDotsBtn" class="plain-dots-btn" style="display:none;" onclick="toggleSheetTopActions()" aria-label="Manage sheet">⋮</button>
+      <button type="button" id="calTopDotsBtn" class="plain-dots-btn" style="display:none;" onclick="toggleCalendarTopActions()" aria-label="Manage">⋮</button>
     </div>
   </div>
 
-  <!-- SHEET TOP RIGHT ACTIONS POPOVER (Edit, Duplicate, Delete) -->
+  <!-- CALENDAR TOP RIGHT ACTIONS POPOVER (Edit, Duplicate, Delete) -->
   <div id="sheetTopActionsPop" class="sheet-top-actions-pop">
     <button type="button" class="top-act-btn top-act-edit" onclick="closeSheetTopActions();openEditEntryView(store.activeEntryId);">Edit</button>
     <button type="button" class="top-act-btn top-act-dup" onclick="closeSheetTopActions();copyEntryIndependent(store.activeEntryId);">Duplicate</button>
@@ -513,6 +512,9 @@
           <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openHelpGuideView();">
             <span>📘</span><span>Attendance Guide</span>
           </button>
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();sharePortalApp();">
+            <span>🔗</span><span>Share App</span>
+          </button>
         </div>
       </div>
 
@@ -520,7 +522,7 @@
         <div class="drawer-social-title">Connect with us</div>
         <div class="drawer-social-row">
           <a href="https://whatsapp.com/channel/0029Vb7v3gu5q08cBnGgwW3Z" target="_blank" rel="noopener noreferrer" class="drawer-social-link" aria-label="WhatsApp">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="#16A34A" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="11" fill="#16A34A"/>
               <path d="M16.6 14.2c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.5.7-.7.8-.1.1-.2.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.2.4-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.4.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.3-.5 1.5-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.1-.4-.2z" fill="#ffffff"/>
             </svg>
@@ -745,16 +747,16 @@
       <select id="selQrScreenDuration" class="sel">
         <option value="15">15 Seconds</option>
         <option value="30">30 Seconds</option>
-        <option value="45">45 Seconds</option>
-        <option value="60" selected>1 Minute</option>
-        <option value="120">2 Minutes</option>
-        <option value="180">3 Minutes</option>
-        <option value="240">4 Minutes</option>
+        <option value="60">1 Minute</option>
         <option value="300">5 Minutes</option>
+        <option value="600">10 Minutes</option>
+        <option value="1800">30 Minutes</option>
+        <option value="3600" selected>1 Hour</option>
       </select>
       <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
     </div>
     <div id="qrDirectVisualBox" class="centered-qr-output"></div>
+    <div id="qrScanFeedbackBox" class="action-hint" style="text-align:center;margin-top:8px;"></div>
   </div>
 
   <!-- 2I. ROLE-SPECIFIC ATTENDANCE GUIDE VIEW -->
@@ -782,8 +784,23 @@
         <input type="text" id="inpOthersTitle" class="inp" placeholder="Enter Title">
       </div>
 
-      <label class="lbl">Theme Color</label>
-      <div id="formColorSwatchGrid" class="color-swatch-grid"></div>
+      <label class="lbl" for="selThemeStyleType">Theme Color Style *</label>
+      <select id="selThemeStyleType" class="sel" onchange="onThemeStyleTypeChange()">
+        <option value="solid">Solid Color</option>
+        <option value="gradient">Gradient Color</option>
+        <option value="custom">Full Picker / Hex Code</option>
+      </select>
+
+      <div id="themeSwatchSection">
+        <div id="formColorSwatchGrid" class="color-swatch-grid"></div>
+      </div>
+
+      <div id="themeCustomPickerSection" style="display:none;margin-bottom:8px;">
+        <div class="range-pair">
+          <input type="color" id="inpCustomColorPicker" value="#1D4ED8" style="width:52px;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:2px;background:#ffffff;" oninput="onCustomColorPickerInput(this.value)">
+          <input type="text" id="inpCustomColorHex" class="inp" style="margin-bottom:0;" placeholder="#1D4ED8" oninput="onCustomHexInput(this.value)">
+        </div>
+      </div>
 
       <label class="lbl" for="inpCollegeCode">College Code *</label>
       <input type="text" id="inpCollegeCode" class="inp" placeholder="Enter College Code" oninput="onlyDigits(this)" required>
@@ -1144,45 +1161,101 @@
     { name: "Poor / Low", marks: 0 }
   ];
 
-  /* 16 Vibrant Professional Palette Colors */
-  const COLOR_CHART_16 = [
-    { name: "Royal Cobalt", hex: "#1D4ED8" },
-    { name: "Emerald Teal", hex: "#0D9488" },
-    { name: "Deep Indigo", hex: "#4338CA" },
-    { name: "Vibrant Coral", hex: "#EA580C" },
-    { name: "Ocean Cyan", hex: "#0284C7" },
-    { name: "Vivid Violet", hex: "#7C3AED" },
-    { name: "Forest Green", hex: "#15803D" },
-    { name: "Warm Amber", hex: "#D97706" },
-    { name: "Crimson Rose", hex: "#E11D48" },
-    { name: "Cerulean Blue", hex: "#2563EB" },
-    { name: "Jade Mint", hex: "#059669" },
-    { name: "Electric Orchid", hex: "#9333EA" },
-    { name: "Tangerine Flame", hex: "#F97316" },
-    { name: "Sapphire Navy", hex: "#1E40AF" },
-    { name: "Berry Magenta", hex: "#C026D3" },
-    { name: "Lime Olive", hex: "#65A30D" }
+  const SOLID_PALETTE_16 = [
+    { name: "Royal Cobalt", value: "#1D4ED8", swatch: "#1D4ED8" },
+    { name: "Emerald Teal", value: "#0D9488", swatch: "#0D9488" },
+    { name: "Deep Indigo", value: "#4338CA", swatch: "#4338CA" },
+    { name: "Vibrant Coral", value: "#EA580C", swatch: "#EA580C" },
+    { name: "Ocean Cyan", value: "#0284C7", swatch: "#0284C7" },
+    { name: "Forest Green", value: "#15803D", swatch: "#15803D" }
   ];
 
-  const DEFAULT_PORTAL_HEX = "#163A8A";
+  const GRADIENT_PALETTE_6 = [
+    { name: "Cobalt Indigo", value: "linear-gradient(135deg, #1D4ED8 0%, #4338CA 100%)", swatch: "#1D4ED8" },
+    { name: "Teal Emerald", value: "linear-gradient(135deg, #0D9488 0%, #15803D 100%)", swatch: "#0D9488" },
+    { name: "Coral Amber", value: "linear-gradient(135deg, #EA580C 0%, #D97706 100%)", swatch: "#EA580C" },
+    { name: "Violet Rose", value: "linear-gradient(135deg, #7C3AED 0%, #E11D48 100%)", swatch: "#7C3AED" },
+    { name: "Cyan Blue", value: "linear-gradient(135deg, #0284C7 0%, #2563EB 100%)", swatch: "#0284C7" },
+    { name: "Indigo Cyan", value: "linear-gradient(135deg, #3730A3 0%, #0284C7 100%)", swatch: "#3730A3" }
+  ];
+
+  const DEFAULT_PORTAL_THEME = "#163A8A";
   const FIXED_HOLIDAY_MAP = {};
   let activeQrCameraStream = null;
   let qrScanLoopTimer = null;
   let qrDetectorInstance = null;
-  let selectedFormThemeHex = COLOR_CHART_16[0].hex;
+  let selectedThemeValue = SOLID_PALETTE_16[0].value;
+  let selectedThemeSwatchHex = SOLID_PALETTE_16[0].swatch;
+
+  function onThemeStyleTypeChange() {
+    const mode = document.getElementById("selThemeStyleType").value;
+    const isCustom = mode === "custom";
+    document.getElementById("themeSwatchSection").style.display = isCustom ? "none" : "block";
+    document.getElementById("themeCustomPickerSection").style.display = isCustom ? "block" : "none";
+    if (!isCustom) {
+      const list = mode === "gradient" ? GRADIENT_PALETTE_6 : SOLID_PALETTE_16;
+      selectedThemeValue = list[0].value;
+      selectedThemeSwatchHex = list[0].swatch;
+      renderColorSwatchGrid();
+    } else {
+      const hex = /^#[0-9A-Fa-f]{6}$/.test(selectedThemeSwatchHex) ? selectedThemeSwatchHex : "#1D4ED8";
+      document.getElementById("inpCustomColorPicker").value = hex;
+      document.getElementById("inpCustomColorHex").value = hex;
+      selectedThemeValue = hex;
+      selectedThemeSwatchHex = hex;
+    }
+  }
+
+  function onCustomColorPickerInput(hex) {
+    selectedThemeValue = hex;
+    selectedThemeSwatchHex = hex;
+    document.getElementById("inpCustomColorHex").value = hex;
+  }
+
+  function onCustomHexInput(rawHex) {
+    const clean = String(rawHex || "").trim();
+    if (/^#[0-9A-Fa-f]{6}$/.test(clean)) {
+      selectedThemeValue = clean;
+      selectedThemeSwatchHex = clean;
+      document.getElementById("inpCustomColorPicker").value = clean;
+    }
+  }
 
   function renderColorSwatchGrid() {
     const grid = document.getElementById("formColorSwatchGrid");
     if (!grid) return;
-    grid.innerHTML = COLOR_CHART_16.map(c => {
-      const selCls = selectedFormThemeHex.toLowerCase() === c.hex.toLowerCase() ? "selected" : "";
-      return `<button type="button" class="color-swatch-btn ${selCls}" style="background:${c.hex};" title="${esc(c.name)}" onclick="selectFormColor('${c.hex}')"></button>`;
+    const mode = document.getElementById("selThemeStyleType").value;
+    const list = mode === "gradient" ? GRADIENT_PALETTE_6 : SOLID_PALETTE_16;
+    grid.innerHTML = list.map(c => {
+      const selCls = selectedThemeValue === c.value ? "selected" : "";
+      return `<button type="button" class="color-swatch-btn ${selCls}" style="background:${c.value};" title="${esc(c.name)}" onclick="selectFormThemeItem('${esc(c.value)}', '${esc(c.swatch)}')"></button>`;
     }).join("");
   }
 
-  function selectFormColor(hex) {
-    selectedFormThemeHex = hex;
+  function selectFormThemeItem(val, swatchHex) {
+    selectedThemeValue = val;
+    selectedThemeSwatchHex = swatchHex || "#1D4ED8";
     renderColorSwatchGrid();
+  }
+
+  async function sharePortalApp() {
+    const shareText = `Diploma Attendance - Digital Student Attendance Management: ${PORTAL_LINK}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Diploma Attendance",
+          text: shareText,
+          url: PORTAL_LINK
+        });
+        return;
+      } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(PORTAL_LINK);
+      }
+    } catch (e) {}
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
   }
 
   function stopStudentQrCamera() {
@@ -1199,6 +1272,7 @@
   }
 
   async function processScannedQrText(rawText) {
+    const fbEl = document.getElementById("qrScanFeedbackBox");
     if (!rawText || !store.currentUser) return;
     let parsed = null;
     try {
@@ -1215,12 +1289,24 @@
         )
       : null;
 
-    if (!targetEntry) return;
+    if (!targetEntry) {
+      if (fbEl) {
+        fbEl.style.color = "#DC4545";
+        fbEl.innerText = "QR code kisi valid attendance se match nahi hua.";
+      }
+      return;
+    }
 
     const dt = (parsed && parsed.date) ? String(parsed.date) : toIso(new Date());
     if (parsed && parsed.issuedAt && parsed.validSec) {
       const elapsedSec = (Date.now() - Number(parsed.issuedAt)) / 1000;
-      if (elapsedSec > Number(parsed.validSec)) return;
+      if (elapsedSec > Number(parsed.validSec)) {
+        if (fbEl) {
+          fbEl.style.color = "#DC4545";
+          fbEl.innerText = "QR code ki validity samapt ho gayi hai.";
+        }
+        return;
+      }
     }
 
     let stObj = findStudentByLoginEmail(targetEntry);
@@ -1245,11 +1331,19 @@
     recordFirstPresentIfNeeded(targetEntry, dt);
     setStudentMarkEntry(targetEntry.records[dt], stObj.rollNo, "P", "qr");
     targetEntry._changeSeq = (targetEntry._changeSeq || 0) + 1;
+
+    const mainTitle = getEntryDisplayTitle(targetEntry);
+    if (fbEl) {
+      fbEl.style.color = "#15803D";
+      fbEl.innerText = `Confirm: Aapki attendance Present (P) mark ho gayi hai — ${mainTitle} (User ID: ${targetEntry.uniqueId}, Date: ${dt}).`;
+    }
     await syncEntrySilent(targetEntry);
   }
 
   async function mountPureRectangleScanner(containerId) {
     stopStudentQrCamera();
+    const fbEl = document.getElementById("qrScanFeedbackBox");
+    if (fbEl) fbEl.innerText = "";
     const box = document.getElementById(containerId);
     if (!box) return;
     box.innerHTML = `
@@ -1258,7 +1352,13 @@
       </div>
     `;
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (fbEl) {
+        fbEl.style.color = "#DC4545";
+        fbEl.innerText = "Is browser mein camera support nahi hai.";
+      }
+      return;
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -1285,7 +1385,12 @@
           } catch (e) {}
         }
       }
-    } catch (err) {}
+    } catch (err) {
+      if (fbEl) {
+        fbEl.style.color = "#DC4545";
+        fbEl.innerText = "Camera permission allow karein ya camera check karein.";
+      }
+    }
   }
 
   function getOrCreateDeviceId() {
@@ -1379,12 +1484,26 @@
   function isClassScopeEntry(item) { return getEntryScope(item) === "class"; }
   function isOthersScopeEntry(item) { return getEntryScope(item) === "others"; }
 
-  function getEntryThemeColor(item, fallbackIdx = 0) {
+  function getEntryThemeBg(item, fallbackIdx = 0) {
+    if (item && item.themeValue && String(item.themeValue).trim()) {
+      return String(item.themeValue).trim();
+    }
     if (item && item.themeColor && /^#[0-9A-Fa-f]{6}$/.test(String(item.themeColor).trim())) {
       return String(item.themeColor).trim();
     }
     const idx = (item && typeof item.themeIdx === "number") ? item.themeIdx : fallbackIdx;
-    return COLOR_CHART_16[Math.abs(idx) % COLOR_CHART_16.length].hex;
+    return SOLID_PALETTE_16[Math.abs(idx) % SOLID_PALETTE_16.length].value;
+  }
+
+  function getEntryAccentHex(item, fallbackIdx = 0) {
+    if (item && item.themeSwatchHex && /^#[0-9A-Fa-f]{6}$/.test(String(item.themeSwatchHex).trim())) {
+      return String(item.themeSwatchHex).trim();
+    }
+    const bg = getEntryThemeBg(item, fallbackIdx);
+    const match = bg.match(/#[0-9A-Fa-f]{6}/);
+    if (match) return match[0];
+    const idx = (item && typeof item.themeIdx === "number") ? item.themeIdx : fallbackIdx;
+    return SOLID_PALETTE_16[Math.abs(idx) % SOLID_PALETTE_16.length].swatch;
   }
 
   function syncMetaThemeColor(colorHex) {
@@ -1401,9 +1520,9 @@
 
     const item = getActiveEntry();
     const isStudent = isStudentUser(store.currentUser);
-    const showQr = (isStudent && viewId === "view-subjects") ||
-                   Boolean(item && item.entryMarkingMethod === "qr" && viewId === "view-calendar");
-    const showThreeStrip = viewId === "view-calendar";
+    const showQr = (isStudent && (viewId === "view-subjects" || viewId === "view-calendar")) ||
+                   (!isStudent && Boolean(item && item.entryMarkingMethod === "qr" && viewId === "view-calendar"));
+    const showThreeStrip = (!isStudent && viewId === "view-calendar");
 
     qrFab.classList.toggle("show", showQr);
     stripFab.classList.toggle("show", showThreeStrip);
@@ -1418,6 +1537,7 @@
   }
 
   function toggleCalendarThreeStripPlate() {
+    if (isStudentUser(store.currentUser)) return;
     const backdrop = document.getElementById("threeDotPlateBackdrop");
     if (backdrop.classList.contains("open")) {
       closeThreeDotMenu();
@@ -1426,23 +1546,14 @@
     const item = getActiveEntry();
     if (!item) return;
     const box = document.getElementById("compactCornerMenuBox");
-    if (isStudentUser(store.currentUser)) {
-      box.innerHTML = `
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openStudentJoinView();">Add Your Attd.</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openAccountView();">My Profile</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openHelpGuideView();">Attendance Guide</button>
-        <button type="button" class="compact-menu-btn red" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
-      `;
-    } else {
-      box.innerHTML = `
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openCommaPageView();">Quick Entry</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">Send PDF to Email</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">Send Sheet to Email</button>
-        <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">Send Student Details to Email</button>
-        <button type="button" class="compact-menu-btn red" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
-      `;
-    }
+    box.innerHTML = `
+      <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openCommaPageView();">Quick Entry</button>
+      <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
+      <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">Send PDF to Email</button>
+      <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">Send Sheet to Email</button>
+      <button type="button" class="compact-menu-btn" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">Send Student Details to Email</button>
+      <button type="button" class="compact-menu-btn red" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
+    `;
     backdrop.classList.add("open");
   }
 
@@ -1450,7 +1561,8 @@
     document.getElementById("threeDotPlateBackdrop").classList.remove("open");
   }
 
-  function toggleSheetTopActions() {
+  function toggleCalendarTopActions() {
+    if (isStudentUser(store.currentUser)) return;
     document.getElementById("sheetTopActionsPop").classList.toggle("open");
   }
   function closeSheetTopActions() {
@@ -1465,10 +1577,14 @@
 
   function openQrGeneratorScreen() {
     stopStudentQrCamera();
+    document.getElementById("qrScanFeedbackBox").innerText = "";
     const item = getActiveEntry();
     if (!item) return;
     document.getElementById("qrTeacherDurationWrap").style.display = "block";
-    document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
+    const secVal = Number(item.qrExpirySec || 3600) || 3600;
+    const sel = document.getElementById("selQrScreenDuration");
+    const hasOpt = Array.from(sel.options).some(o => Number(o.value) === secVal);
+    sel.value = hasOpt ? String(secVal) : "3600";
     document.getElementById("qrDirectVisualBox").innerHTML = "";
     setView("view-qr-generator", true);
   }
@@ -1477,7 +1593,7 @@
     const item = getActiveEntry();
     const box = document.getElementById("qrDirectVisualBox");
     if (!item || !box) return;
-    const sec = Math.max(15, Math.min(300, parseInt(document.getElementById("selQrScreenDuration").value, 10) || 60));
+    const sec = Math.max(15, Math.min(3600, parseInt(document.getElementById("selQrScreenDuration").value, 10) || 3600));
     const dt = store.selectedDate || toIso(new Date());
     const payload = JSON.stringify({ entryId: item.id, uniqueId: item.uniqueId, date: dt, validSec: sec, issuedAt: Date.now() });
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
@@ -1487,48 +1603,50 @@
   function applyActiveSubjectTheme(viewId) {
     const item = getActiveEntry();
     const headerBar = document.getElementById("portalHeaderBar");
+    const isStudent = isStudentUser(store.currentUser);
 
     const isSubjectScopedView = Boolean(
-      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator" || viewId === "view-student-fields")
+      item && !isStudent && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator" || viewId === "view-student-fields")
     );
 
     if (!isSubjectScopedView) {
-      headerBar.style.background = DEFAULT_PORTAL_HEX;
-      syncMetaThemeColor(DEFAULT_PORTAL_HEX);
+      headerBar.style.background = DEFAULT_PORTAL_THEME;
+      syncMetaThemeColor(DEFAULT_PORTAL_THEME);
       return;
     }
 
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const activeColor = getEntryThemeColor(item, Math.max(0, entryIdx));
+    const activeBg = getEntryThemeBg(item, Math.max(0, entryIdx));
+    const accentHex = getEntryAccentHex(item, Math.max(0, entryIdx));
 
-    headerBar.style.background = activeColor;
-    syncMetaThemeColor(activeColor);
+    headerBar.style.background = activeBg;
+    syncMetaThemeColor(accentHex);
 
     document.querySelectorAll(".cal-nav-btn, .uniform-period-btn").forEach(btn => {
-      btn.style.background = activeColor;
+      btn.style.background = activeBg;
     });
     const allBtn = document.getElementById("calAllBtn");
-    if (allBtn) allBtn.style.background = activeColor;
+    if (allBtn) allBtn.style.background = activeBg;
 
     const applyQuickBtn = document.getElementById("applyQuickBtn");
-    if (applyQuickBtn) applyQuickBtn.style.background = activeColor;
+    if (applyQuickBtn) applyQuickBtn.style.background = activeBg;
     const dispatchEmailBtn = document.getElementById("dispatchEmailBtn");
-    if (dispatchEmailBtn) dispatchEmailBtn.style.background = activeColor;
+    if (dispatchEmailBtn) dispatchEmailBtn.style.background = activeBg;
 
     const quickHead = document.getElementById("quickEntryHeading");
     if (quickHead) {
-      quickHead.style.color = activeColor;
-      quickHead.style.borderLeftColor = activeColor;
+      quickHead.style.color = accentHex;
+      quickHead.style.borderLeftColor = accentHex;
     }
     const emailHead = document.getElementById("emailReportViewTitle");
     if (emailHead) {
-      emailHead.style.color = activeColor;
-      emailHead.style.borderLeftColor = activeColor;
+      emailHead.style.color = accentHex;
+      emailHead.style.borderLeftColor = accentHex;
     }
 
     document.querySelectorAll("table.sheet-tbl thead th").forEach(thCell => {
       if (!thCell.dataset.activeDay) {
-        thCell.style.background = activeColor;
+        thCell.style.background = activeBg;
       }
     });
   }
@@ -1749,15 +1867,15 @@
       bodyEl.innerHTML = `
         <div class="admin-clean-row">
           <div class="admin-row-main">1. Create & Customize Attendance</div>
-          <div class="admin-row-sub">Use Add New Attd. to choose Subject-wise, Branch/Semester-wise, or Others mode, pick one of the 16 colors, and set your session and dates.</div>
+          <div class="admin-row-sub">Use Add New Attd. to choose Subject-wise, Branch/Semester-wise, or Others mode, pick Solid, Gradient, or Custom/Hex color, and set session and dates.</div>
         </div>
         <div class="admin-clean-row">
           <div class="admin-row-main">2. Manage Sheets & Edit Students</div>
-          <div class="admin-row-sub">Open a subject to view its calendar and sheet, use the top-right three-dot menu for Edit, Duplicate, or Delete, and tap the pencil icon in sheet view to edit student details.</div>
+          <div class="admin-row-sub">Open a subject to view its calendar, use top-right three-dot for Edit, Duplicate, or Delete, and tap the pencil icon in sheet view to edit student details.</div>
         </div>
         <div class="admin-clean-row">
           <div class="admin-row-main">3. Quick Entry, QR & Email Exports</div>
-          <div class="admin-row-sub">Use the bottom-right three-strip button on calendar for Quick Entry (including "all" rolls), Student Fields Settings, PDF export, and Sheet export.</div>
+          <div class="admin-row-sub">Use bottom-right three-strip button on calendar for Quick Entry (including "all" rolls), Student Fields Settings, PDF export, and Sheet export.</div>
         </div>
       `;
     }
@@ -2342,12 +2460,12 @@
     const backEl = document.getElementById("portalBackBtn");
     const drawerBtn = document.getElementById("topMenuToggleBtn");
     const sheetPencilBtn = document.getElementById("sheetPencilBtn");
-    const sheetTopDotsBtn = document.getElementById("sheetTopDotsBtn");
+    const calTopDotsBtn = document.getElementById("calTopDotsBtn");
     const isStudent = isStudentUser(store.currentUser);
 
     drawerBtn.style.display = (viewId === "view-subjects" && store.currentUser) ? "inline-flex" : "none";
     sheetPencilBtn.style.display = (viewId === "view-sheet" && !isStudent) ? "inline-block" : "none";
-    sheetTopDotsBtn.style.display = (viewId === "view-sheet" && !isStudent) ? "inline-block" : "none";
+    calTopDotsBtn.style.display = (viewId === "view-calendar" && !isStudent) ? "inline-block" : "none";
 
     if (viewId === "view-auth" || viewId === "view-subjects") {
       backEl.style.display = "none";
@@ -2558,10 +2676,11 @@
       const fields = normalizeStudentFieldsConfig(x);
       const lockMinutes = Math.max(1, Math.min(2880, Number(x.lockMinutes || DEFAULT_LOCK_MINUTES) || DEFAULT_LOCK_MINUTES));
       const entryMarkingMethod = String(x.entryMarkingMethod || "manual").trim() === "qr" ? "qr" : "manual";
-      const qrExpirySec = Math.max(15, Math.min(300, Number(x.qrExpirySec || 60) || 60));
+      const qrExpirySec = Math.max(15, Math.min(3600, Number(x.qrExpirySec || 3600) || 3600));
       const othersTitle = String(x.othersTitle || (scope === "others" ? (x.subjectName || x.title || "") : "")).trim();
       const dispTitle = getEntryDisplayTitle(Object.assign({}, x, { attendanceScope: scope, othersTitle }));
-      const themeColor = getEntryThemeColor(Object.assign({}, x, { themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i }), i);
+      const themeValue = getEntryThemeBg(Object.assign({}, x, { themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i }), i);
+      const themeSwatchHex = getEntryAccentHex(Object.assign({}, x, { themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i }), i);
       return Object.assign({}, x, {
         attendanceScope: scope,
         othersTitle,
@@ -2573,7 +2692,9 @@
         firstPresentMap: Object.assign({}, x.firstPresentMap || {}),
         createdAtMs: x.createdAtMs || Date.now(),
         themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i,
-        themeColor,
+        themeValue,
+        themeSwatchHex,
+        themeColor: themeSwatchHex,
         markingConfig: cfg,
         records: seeded,
         students: (x.students || []).map(st => {
@@ -2794,8 +2915,25 @@
     document.getElementById("selAttendanceScope").value = scope;
     toggleAttendanceScopeMode();
     document.getElementById("inpOthersTitle").value = item.othersTitle || (scope === "others" ? (item.subjectName || "") : "");
-    selectedFormThemeHex = getEntryThemeColor(item, 0);
-    renderColorSwatchGrid();
+
+    const themeBg = getEntryThemeBg(item, 0);
+    const swatchHex = getEntryAccentHex(item, 0);
+    selectedThemeValue = themeBg;
+    selectedThemeSwatchHex = swatchHex;
+    const styleSel = document.getElementById("selThemeStyleType");
+    if (themeBg.startsWith("linear-gradient")) {
+      styleSel.value = "gradient";
+    } else if (SOLID_PALETTE_16.some(x => x.value.toLowerCase() === themeBg.toLowerCase())) {
+      styleSel.value = "solid";
+    } else {
+      styleSel.value = "custom";
+    }
+    onThemeStyleTypeChange();
+    if (styleSel.value === "custom") {
+      document.getElementById("inpCustomColorPicker").value = swatchHex;
+      document.getElementById("inpCustomColorHex").value = swatchHex;
+    }
+
     document.getElementById("inpCollegeCode").value = item.collegeCode || "";
     document.getElementById("inpCollegeName").value = item.collegeName || "";
 
@@ -2869,8 +3007,11 @@
     document.getElementById("addFormHeading").innerText = "Add Attendance";
     document.getElementById("addEntryForm").reset();
     populateYearPairs();
-    selectedFormThemeHex = COLOR_CHART_16[getNextThemeIndexForScope("subject") % COLOR_CHART_16.length].hex;
-    renderColorSwatchGrid();
+    const defItem = SOLID_PALETTE_16[getNextThemeIndexForScope("subject") % SOLID_PALETTE_16.length];
+    selectedThemeValue = defItem.value;
+    selectedThemeSwatchHex = defItem.swatch;
+    document.getElementById("selThemeStyleType").value = "solid";
+    onThemeStyleTypeChange();
     document.getElementById("selAttendanceScope").value = "subject";
     toggleAttendanceScopeMode();
     document.getElementById("selEntryMarkingMethod").value = "manual";
@@ -2909,7 +3050,8 @@
       performance: st.performance || "Excellent", manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
     }));
     const nextTheme = getNextThemeIndexForScope(scope);
-    const themeColor = getEntryThemeColor(src, nextTheme);
+    const themeValue = getEntryThemeBg(src, nextTheme);
+    const themeSwatchHex = getEntryAccentHex(src, nextTheme);
     const cleanColl = String(src.collegeCode || "113").replace(/[^A-Za-z0-9]/g, "");
     const cleanSub = String(src.subjectCode || "").replace(/[^A-Za-z0-9]/g, "");
     const sParts = String(src.sessionText || "2025 - 2028").split("-").map(x => x.trim());
@@ -2920,14 +3062,11 @@
     const uniqueId = buildNextUniqueIdForScope(scope, { cleanColl, cleanSub, sessionCode, academicCode, typeDigit }, store.currentUser.id);
     const newId = `${uniqueId}_${Date.now().toString().slice(-4)}`;
     const clonedEntry = {
-      id: newId, userId: store.currentUser.id, themeIdx: nextTheme, themeColor, inTrash: false, createdAtMs: Date.now(),
-      attendanceScope: scope, othersTitle: src.othersTitle || "",
-      entryMarkingMethod: src.entryMarkingMethod || "manual",
-      qrExpirySec: src.qrExpirySec || 60,
-      lockMinutes: src.lockMinutes || DEFAULT_LOCK_MINUTES,
-      studentFields: normalizeStudentFieldsConfig(src),
-      firstPresentMap: {},
-      uniqueId, collegeCode: src.collegeCode, collegeName: src.collegeName,
+      id: newId, userId: store.currentUser.id, themeIdx: nextTheme, themeValue, themeSwatchHex, themeColor: themeSwatchHex,
+      inTrash: false, createdAtMs: Date.now(), attendanceScope: scope, othersTitle: src.othersTitle || "",
+      entryMarkingMethod: src.entryMarkingMethod || "manual", qrExpirySec: src.qrExpirySec || 3600,
+      lockMinutes: src.lockMinutes || DEFAULT_LOCK_MINUTES, studentFields: normalizeStudentFieldsConfig(src),
+      firstPresentMap: {}, uniqueId, collegeCode: src.collegeCode, collegeName: src.collegeName,
       branch: src.branch, semester: src.semester, subjectCode: src.subjectCode,
       subjectName: `${src.subjectName} Copy`, typeLabel: src.typeLabel, sessionText: src.sessionText,
       academicSession: src.academicSession, startDate: src.startDate, endDate: src.endDate,
@@ -3075,7 +3214,7 @@
       : buildNextUniqueIdForScope(attendanceScope, { cleanColl, cleanSub, sessionCode, academicCode, typeDigit }, store.currentUser.id);
 
     const entryMarkingMethod = document.getElementById("selEntryMarkingMethod").value === "qr" ? "qr" : "manual";
-    const qrExpirySec = existingItem && existingItem.qrExpirySec ? existingItem.qrExpirySec : 60;
+    const qrExpirySec = existingItem && existingItem.qrExpirySec ? existingItem.qrExpirySec : 3600;
     const lockMinutes = Math.max(1, Math.min(2880, parseInt(document.getElementById("rngLockMinutes").value, 10) || DEFAULT_LOCK_MINUTES));
     const studentFields = existingItem ? normalizeStudentFieldsConfig(existingItem) : DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
 
@@ -3115,15 +3254,16 @@
     }
 
     const nextThemeIdx = existingItem ? (typeof existingItem.themeIdx === "number" ? existingItem.themeIdx : 0) : getNextThemeIndexForScope(attendanceScope);
-    const themeColor = selectedFormThemeHex || getEntryThemeColor(existingItem, nextThemeIdx);
+    const themeValue = selectedThemeValue || getEntryThemeBg(existingItem, nextThemeIdx);
+    const themeSwatchHex = selectedThemeSwatchHex || getEntryAccentHex(existingItem, nextThemeIdx);
     const createdAtMs = existingItem && existingItem.createdAtMs ? existingItem.createdAtMs : Date.now();
     const mergedRecords = seedDefaultSundaysAndHolidays(existingItem ? (existingItem.records || {}) : {}, startDate, endDate);
 
     const finalEntry = {
       id: existingItem ? existingItem.id : (uniqueId + "_" + Date.now().toString().slice(-4)),
-      userId: store.currentUser.id, themeIdx: nextThemeIdx, themeColor, inTrash: false, createdAtMs: createdAtMs,
-      attendanceScope, othersTitle, entryMarkingMethod, qrExpirySec, lockMinutes, studentFields,
-      firstPresentMap: Object.assign({}, (existingItem && existingItem.firstPresentMap) || {}),
+      userId: store.currentUser.id, themeIdx: nextThemeIdx, themeValue, themeSwatchHex, themeColor: themeSwatchHex,
+      inTrash: false, createdAtMs: createdAtMs, attendanceScope, othersTitle, entryMarkingMethod, qrExpirySec,
+      lockMinutes, studentFields, firstPresentMap: Object.assign({}, (existingItem && existingItem.firstPresentMap) || {}),
       uniqueId, collegeCode, collegeName, branch, semester, subjectCode, subjectName,
       typeLabel, sessionText, academicSession, startDate, endDate, markingConfig, students, records: mergedRecords
     };
@@ -3135,7 +3275,7 @@
         userEmail: store.currentUser.email, userMobile: store.currentUser.mobile,
         designation: store.currentUser.designation, entry: finalEntry
       });
-      const savedObj = (res && res.entry) ? Object.assign({}, res.entry, { themeIdx: nextThemeIdx, themeColor, inTrash: false }) : finalEntry;
+      const savedObj = (res && res.entry) ? Object.assign({}, res.entry, { themeIdx: nextThemeIdx, themeValue, themeSwatchHex, themeColor: themeSwatchHex, inTrash: false }) : finalEntry;
       if (existingItem) store.entries = store.entries.map(x => x.id === existingItem.id ? savedObj : x);
       else store.entries.push(savedObj);
 
@@ -3177,9 +3317,9 @@
     }
 
     wrap.innerHTML = list.map((item, i) => {
-      const cardColor = getEntryThemeColor(item, i);
+      const cardBg = getEntryThemeBg(item, i);
       return `
-        <div class="subject-single-card" style="background:${cardColor};" onclick="openEntryCalendar('${esc(item.id)}')">
+        <div class="subject-single-card" style="background:${cardBg};" onclick="openEntryCalendar('${esc(item.id)}')">
           <div class="subject-single-title">${esc(getEntryDisplayTitle(item))}</div>
         </div>
       `;
@@ -3586,7 +3726,7 @@
     const semText = formatSem(item.semester);
     const maskedMail = store.currentUser ? maskEmail(store.currentUser.email) : "";
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const activeColor = getEntryThemeColor(item, Math.max(0, entryIdx));
+    const activeBg = getEntryThemeBg(item, Math.max(0, entryIdx));
     const scope = getEntryScope(item);
     const isClass = scope === "class";
     const isOthers = scope === "others";
@@ -3658,7 +3798,7 @@
     ].map(line => `<tr><td style="padding:1px 0;text-align:left;overflow-wrap:anywhere;">${line}</td></tr>`).join("");
 
     return `
-      <div class="preview-hero-card" style="background:${activeColor};">
+      <div class="preview-hero-card" style="background:${activeBg};">
         <div class="preview-college-title" style="font-size:${collegeFontPx}px;">${esc(item.collegeName)}</div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:6px;">
           <div style="width:48%;min-width:0;text-align:left;line-height:1.55;font-size:11.5px;color:#ffffff;overflow-wrap:anywhere;">
@@ -3678,7 +3818,7 @@
       <div class="table-wrap">
         <table style="width:100%;border-collapse:collapse;font-size:11px;background:#ffffff;color:#0F172A;">
           <thead>
-            <tr style="background:${activeColor};color:#ffffff;">
+            <tr style="background:${activeBg};color:#ffffff;">
               ${visFields.map(f => `<th style="padding:6px 5px;border:1px solid #ffffff;">${esc(f.label)}</th>`).join("")}
               ${extraHead.join("")}
             </tr>
@@ -3738,7 +3878,14 @@
       if (res && res.ok && res.entry) {
         const currentLocal = store.entries.find(x => x.id === item.id) || store.deletedEntries.find(x => x.id === item.id);
         if (currentLocal && (currentLocal._changeSeq || 0) !== sentAtChangeCount) return;
-        const merged = Object.assign({}, res.entry, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : 0, themeColor: getEntryThemeColor(item, 0), inTrash: Boolean(item.inTrash), _changeSeq: sentAtChangeCount });
+        const merged = Object.assign({}, res.entry, {
+          themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : 0,
+          themeValue: getEntryThemeBg(item, 0),
+          themeSwatchHex: getEntryAccentHex(item, 0),
+          themeColor: getEntryAccentHex(item, 0),
+          inTrash: Boolean(item.inTrash),
+          _changeSeq: sentAtChangeCount
+        });
         if (merged.inTrash) {
           store.entries = store.entries.filter(x => x.id !== item.id);
           store.deletedEntries = store.deletedEntries.filter(x => x.id !== item.id).concat(merged);
@@ -3803,7 +3950,7 @@
     const item = getActiveEntry();
     if (!item) return;
     const entryIdx = store.entries.findIndex(x => x.id === item.id);
-    const activeColor = getEntryThemeColor(item, Math.max(0, entryIdx));
+    const activeBg = getEntryThemeBg(item, Math.max(0, entryIdx));
     const scope = getEntryScope(item);
     const isSpecialScope = scope === "class" || scope === "others";
     const cfg = normalizeMarkingConfigClient(item);
@@ -3870,8 +4017,8 @@
       document.getElementById("googleSheetTable").innerHTML = `
         <thead>
           <tr>
-            <th style="background:${activeColor};">Date</th>
-            <th style="background:${activeColor};">Status</th>
+            <th style="background:${activeBg};">Date</th>
+            <th style="background:${activeBg};">Status</th>
           </tr>
         </thead>
         <tbody>${vertRowsHtml}</tbody>
@@ -3885,7 +4032,7 @@
     const dateColsHead = dates.map(iso => {
       const dObj = fromIso(iso);
       const isAct = iso === activeDayIso;
-      return `<th data-active-day="${isAct ? '1' : ''}" style="${isAct ? 'background:#D97706;color:#ffffff;' : `background:${activeColor};`}">${DOW_SHORT[dObj.getDay()]}<br>${dObj.getDate()} ${MON_SHORT[dObj.getMonth()]}</th>`;
+      return `<th data-active-day="${isAct ? '1' : ''}" style="${isAct ? 'background:#D97706;color:#ffffff;' : `background:${activeBg};`}">${DOW_SHORT[dObj.getDay()]}<br>${dObj.getDate()} ${MON_SHORT[dObj.getMonth()]}</th>`;
     }).join("");
 
     const specialDayCols = {};
@@ -3948,15 +4095,15 @@
         <tr>
           ${visFields.map((f, fIdx) => {
             const cls = fIdx === 0 ? 'class="sticky-roll"' : (fIdx === 1 ? 'class="sticky-name"' : '');
-            return `<th ${cls} style="background:${activeColor};">${esc(f.label)}</th>`;
+            return `<th ${cls} style="background:${activeBg};">${esc(f.label)}</th>`;
           }).join("")}
           ${dateColsHead}
-          <th style="background:${activeColor};">Total Classes</th>
-          <th style="background:${activeColor};">Present</th>
-          <th style="background:${activeColor};">Absent</th>
-          <th style="background:${activeColor};">%</th>
-          ${showPerfCol ? `<th style="background:${activeColor};">Performance</th>` : ``}
-          ${showMarksCol ? `<th style="background:${activeColor};">Marks (${cfg.totalMarks})</th>` : ``}
+          <th style="background:${activeBg};">Total Classes</th>
+          <th style="background:${activeBg};">Present</th>
+          <th style="background:${activeBg};">Absent</th>
+          <th style="background:${activeBg};">%</th>
+          ${showPerfCol ? `<th style="background:${activeBg};">Performance</th>` : ``}
+          ${showMarksCol ? `<th style="background:${activeBg};">Marks (${cfg.totalMarks})</th>` : ``}
         </tr>
       </thead>
       <tbody>${bodyRows}</tbody>
