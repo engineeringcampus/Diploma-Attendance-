@@ -5,7 +5,7 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#ffffff">
 <style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0 !important;
     padding: 8px 10px 32px 10px !important;
@@ -14,6 +14,11 @@
     width: 100%;
     overflow-x: hidden;
     color: #0F294A;
+  }
+
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
   }
 
   .top-bar {
@@ -28,7 +33,7 @@
     gap: 10px;
     border-top: 1.5px solid #60A5FA;
     border-bottom: 4px solid #EA580C;
-    box-shadow: 0 10px 20px rgba(15, 41, 74, 0.25);
+    box-shadow: 0 10px 20px rgba(15, 41, 74, 0.22);
     position: relative;
   }
   .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -82,7 +87,7 @@
   .view-page.active { display: flex; }
 
   .card-box {
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 16px;
+    background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px;
     padding: 14px; box-shadow: 0 4px 12px rgba(15,41,74,0.06);
   }
 
@@ -131,6 +136,7 @@
     display: block; width: 100%; margin-top: 2px; padding: 12px 16px; border-radius: 11px; border: none;
     background: linear-gradient(135deg, #1E40AF, #2563EB); color: #ffffff; font-size: 13.5px; font-weight: 900; cursor: pointer; text-align: center;
   }
+  .btn-wide-primary:active, .btn-wide-green:active, .open-color-btn:active { transform: scale(0.99); }
   .btn-wide-green {
     display: block; width: 100%; margin-top: 2px; padding: 12px 16px; border-radius: 11px; border: none;
     background: linear-gradient(135deg, #15803D, #16A34A); color: #ffffff; font-size: 13.5px; font-weight: 900; cursor: pointer; text-align: center;
@@ -161,7 +167,7 @@
   .empty-att-cta { text-align: center; padding: 22px 12px; border: 1.5px dashed #93C5FD; border-radius: 14px; background: #ffffff; }
   .item-row-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; border-radius: 14px; border: none; margin-bottom: 10px; box-shadow: 0 6px 14px rgba(15, 41, 74, 0.18);
+    padding: 12px 14px; border-radius: 14px; border: none; margin-bottom: 10px; box-shadow: 0 6px 14px rgba(15, 41, 74, 0.16);
   }
   .item-row-title { font-size: 14.5px; font-weight: 900; color: #ffffff; min-width: 0; flex: 1; }
   .open-color-btn {
@@ -313,6 +319,15 @@
     padding: 6px 8px; font-size: 12px; font-weight: 800; color: #0F294A;
   }
 
+  .scanner-stage {
+    position: relative; width: 100%; max-width: 340px; margin: 0 auto;
+    border-radius: 14px; overflow: hidden; background: #0F172A;
+  }
+  .scanner-frame-overlay {
+    position: absolute; inset: 18%; border: 2.5px solid #FACC15; border-radius: 12px;
+    box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.35); pointer-events: none;
+  }
+
   .floating-qr-fab {
     position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
     border-radius: 50%; border: none; background: #0F294A; color: #ffffff;
@@ -345,6 +360,7 @@
 </style>
 </head>
 <body style="background: #ffffff !important; background-color: #ffffff !important;">
+<div class="app-shell">
 
   <div id="portalHeaderBar" class="top-bar">
     <div class="header-left">
@@ -478,8 +494,14 @@
     </div>
   </div>
 
-  <!-- 2. ATTENDANCE LIST VIEW -->
+  <!-- 2. ATTENDANCE LIST / STUDENT SCANNER MAIN VIEW -->
   <div id="view-subjects" class="view-page">
+    <div id="studentPrimaryScannerBox" class="card-box" style="display:none;">
+      <div class="sec-head">QR Scan</div>
+      <div id="studentMainScannerArea" style="text-align:center;"></div>
+      <div id="studentScanResultMsg" class="action-hint" style="margin-top:8px;"></div>
+    </div>
+
     <div class="card-box">
       <div class="sec-head">
         <span>Attendance</span>
@@ -923,6 +945,7 @@
     </svg>
   </button>
 
+</div>
 <script>
   const SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzWDHe9_L8_ERCNRdw0grK9cLi41-TTXjuQzeFvbNe_xyKArdme3djJvUUXUfB94p4h/exec";
   const ADMIN_EMAIL = "engineeringcampus.in@gmail.com";
@@ -963,14 +986,146 @@
 
   const FIXED_HOLIDAY_MAP = {};
   let activeQrCameraStream = null;
+  let qrScanLoopTimer = null;
+  let qrDetectorInstance = null;
 
   function stopStudentQrCamera() {
+    if (qrScanLoopTimer) {
+      clearInterval(qrScanLoopTimer);
+      qrScanLoopTimer = null;
+    }
     if (activeQrCameraStream) {
       activeQrCameraStream.getTracks().forEach(track => track.stop());
       activeQrCameraStream = null;
     }
     const vid = document.getElementById("qrCameraVideo");
     if (vid) vid.srcObject = null;
+  }
+
+  async function processScannedQrText(rawText) {
+    const resEl = document.getElementById("studentScanResultMsg");
+    if (!rawText || !store.currentUser) return;
+    let parsed = null;
+    try {
+      parsed = JSON.parse(String(rawText).trim());
+    } catch (e) {
+      parsed = null;
+    }
+
+    const targetEntry = parsed
+      ? store.entries.find(x =>
+          !x.inTrash &&
+          ((parsed.entryId && String(x.id) === String(parsed.entryId)) ||
+           (parsed.uniqueId && String(x.uniqueId).toLowerCase() === String(parsed.uniqueId).toLowerCase()))
+        )
+      : null;
+
+    if (!targetEntry) {
+      if (resEl) {
+        resEl.style.color = "#DC4545";
+        resEl.innerText = "QR code could not be matched to a subject.";
+      }
+      return;
+    }
+
+    const dt = (parsed && parsed.date) ? String(parsed.date) : toIso(new Date());
+    if (parsed && parsed.issuedAt && parsed.validSec) {
+      const elapsedSec = (Date.now() - Number(parsed.issuedAt)) / 1000;
+      if (elapsedSec > Number(parsed.validSec)) {
+        if (resEl) {
+          resEl.style.color = "#DC4545";
+          resEl.innerText = "QR code expired.";
+        }
+        return;
+      }
+    }
+
+    let stObj = findStudentByLoginEmail(targetEntry);
+    if (!stObj) {
+      stObj = {
+        rollNo: String((targetEntry.students && targetEntry.students.length) + 1 || 1),
+        name: stripCrTagFromName(store.currentUser.name || ""),
+        mobile: String(store.currentUser.mobile || ""),
+        email: String(store.currentUser.email || "").trim().toLowerCase(),
+        extraFields: {},
+        performance: "Excellent",
+        manualMarks: ""
+      };
+      targetEntry.students = Array.isArray(targetEntry.students) ? targetEntry.students : [];
+      targetEntry.students.push(stObj);
+    }
+
+    targetEntry.records = targetEntry.records || {};
+    if (!targetEntry.records[dt] || getSpecialDay(targetEntry.records[dt])) {
+      targetEntry.records[dt] = {};
+    }
+    recordFirstPresentIfNeeded(targetEntry, dt);
+    setStudentMarkEntry(targetEntry.records[dt], stObj.rollNo, "P", "qr");
+    targetEntry._changeSeq = (targetEntry._changeSeq || 0) + 1;
+
+    if (resEl) {
+      resEl.style.color = "#15803D";
+      resEl.innerText = `Present marked (P) for ${getEntryDisplayTitle(targetEntry)} (${dt}).`;
+    }
+    await syncEntrySilent(targetEntry);
+  }
+
+  async function mountScannerIntoContainer(containerId, statusId) {
+    stopStudentQrCamera();
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = `
+      <div class="scanner-stage">
+        <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;display:block;border-radius:14px;"></video>
+        <div class="scanner-frame-overlay"></div>
+      </div>
+      <div id="${esc(statusId)}" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F294A;"></div>
+    `;
+
+    const statusEl = document.getElementById(statusId);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) {
+        statusEl.style.color = "#DC4545";
+        statusEl.innerText = "Camera is not supported on this browser.";
+      }
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      activeQrCameraStream = stream;
+      const vid = document.getElementById("qrCameraVideo");
+      if (vid) {
+        vid.srcObject = stream;
+        if ("BarcodeDetector" in window) {
+          try {
+            qrDetectorInstance = new window.BarcodeDetector({ formats: ["qr_code"] });
+            qrScanLoopTimer = setInterval(async () => {
+              if (!vid || vid.readyState < 2 || !qrDetectorInstance) return;
+              try {
+                const codes = await qrDetectorInstance.detect(vid);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  stopStudentQrCamera();
+                  await processScannedQrText(codes[0].rawValue);
+                }
+              } catch (e) {}
+            }, 600);
+          } catch (e) {}
+        }
+      }
+      if (statusEl) {
+        statusEl.style.color = "#0F294A";
+        statusEl.innerText = "Point camera at subject QR code.";
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "#DC4545";
+        statusEl.innerText = "Camera permission denied or unavailable.";
+      }
+    }
   }
 
   function getOrCreateDeviceId() {
@@ -1122,43 +1277,10 @@
   }
 
   async function openStudentScanView() {
-    stopStudentQrCamera();
     document.getElementById("qrScreenHeading").innerText = "QR Scan";
     document.getElementById("qrTeacherDurationWrap").style.display = "none";
-    const box = document.getElementById("qrDirectVisualBox");
-    box.innerHTML = `
-      <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;max-width:320px;border-radius:12px;background:#000000;"></video>
-      <div id="qrCameraStatus" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F294A;"></div>
-    `;
     setView("view-qr-generator", true);
-
-    const statusEl = document.getElementById("qrCameraStatus");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (statusEl) {
-        statusEl.style.color = "#DC2626";
-        statusEl.innerText = "Camera is not supported on this browser.";
-      }
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false
-      });
-      activeQrCameraStream = stream;
-      const vid = document.getElementById("qrCameraVideo");
-      if (vid) vid.srcObject = stream;
-      if (statusEl) {
-        statusEl.style.color = "#0F294A";
-        statusEl.innerText = "Point camera at QR code.";
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = "#DC2626";
-        statusEl.innerText = "Camera permission denied or unavailable.";
-      }
-    }
+    await mountScannerIntoContainer("qrDirectVisualBox", "qrCameraStatus");
   }
 
   function openQrGeneratorScreen() {
@@ -2020,7 +2142,7 @@
   }
 
   function setView(viewId, push = true) {
-    if (viewId !== "view-qr-generator") {
+    if (viewId !== "view-qr-generator" && viewId !== "view-subjects") {
       stopStudentQrCamera();
     }
     const top = store.stack[store.stack.length - 1];
@@ -2044,6 +2166,13 @@
       backEl.style.display = "none";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
+      if (viewId === "view-subjects" && isStudentUser(store.currentUser)) {
+        document.getElementById("studentPrimaryScannerBox").style.display = "block";
+        mountScannerIntoContainer("studentMainScannerArea", "studentMainScanStatus");
+      } else {
+        document.getElementById("studentPrimaryScannerBox").style.display = "none";
+        stopStudentQrCamera();
+      }
     } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join"].includes(viewId)) {
       homeEl.style.display = "none";
       backEl.style.display = "inline-block";
