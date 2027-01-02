@@ -572,7 +572,7 @@
     </div>
   </div>
 
-  <!-- 2H. QR TIMER & DIRECT QR SCREEN VIEW -->
+  <!-- 2H. QR TIMER & DIRECT QR / CAMERA SCAN SCREEN VIEW -->
   <div id="view-qr-generator" class="view-page">
     <div class="card-box">
       <div id="qrScreenHeading" class="sec-head">QR Code</div>
@@ -962,6 +962,16 @@
   ];
 
   const FIXED_HOLIDAY_MAP = {};
+  let activeQrCameraStream = null;
+
+  function stopStudentQrCamera() {
+    if (activeQrCameraStream) {
+      activeQrCameraStream.getTracks().forEach(track => track.stop());
+      activeQrCameraStream = null;
+    }
+    const vid = document.getElementById("qrCameraVideo");
+    if (vid) vid.srcObject = null;
+  }
 
   function getOrCreateDeviceId() {
     try {
@@ -1111,14 +1121,48 @@
     openQrGeneratorScreen();
   }
 
-  function openStudentScanView() {
+  async function openStudentScanView() {
+    stopStudentQrCamera();
     document.getElementById("qrScreenHeading").innerText = "QR Scan";
     document.getElementById("qrTeacherDurationWrap").style.display = "none";
-    document.getElementById("qrDirectVisualBox").innerHTML = "";
+    const box = document.getElementById("qrDirectVisualBox");
+    box.innerHTML = `
+      <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;max-width:320px;border-radius:12px;background:#000000;"></video>
+      <div id="qrCameraStatus" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F294A;"></div>
+    `;
     setView("view-qr-generator", true);
+
+    const statusEl = document.getElementById("qrCameraStatus");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) {
+        statusEl.style.color = "#DC2626";
+        statusEl.innerText = "Camera is not supported on this browser.";
+      }
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      activeQrCameraStream = stream;
+      const vid = document.getElementById("qrCameraVideo");
+      if (vid) vid.srcObject = stream;
+      if (statusEl) {
+        statusEl.style.color = "#0F294A";
+        statusEl.innerText = "Point camera at QR code.";
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "#DC2626";
+        statusEl.innerText = "Camera permission denied or unavailable.";
+      }
+    }
   }
 
   function openQrGeneratorScreen() {
+    stopStudentQrCamera();
     const item = getActiveEntry();
     if (!item) return;
     document.getElementById("qrScreenHeading").innerText = "QR Code";
@@ -1976,6 +2020,9 @@
   }
 
   function setView(viewId, push = true) {
+    if (viewId !== "view-qr-generator") {
+      stopStudentQrCamera();
+    }
     const top = store.stack[store.stack.length - 1];
     if (push && top !== viewId) store.stack.push(viewId);
     document.querySelectorAll(".view-page").forEach(v => v.classList.toggle("active", v.id === viewId));
@@ -2241,6 +2288,7 @@
   }
 
   function logoutUser() {
+    stopStudentQrCamera();
     saveUserToLocalStorage(null);
     store.currentUser = null; store.entries = []; store.deletedEntries = [];
     store.activeEntryId = ""; store.editingEntryId = ""; store.studentTargetEntryId = ""; store.expandedDrawerEntryId = "";
@@ -3379,7 +3427,7 @@
     if (item.entryMarkingMethod === "qr" && !isCrStudent(stObj)) {
       if (noticeEl) {
         noticeEl.style.color = "#DC4545";
-        noticeEl.innerText = "यह अटेंडेंस केवल QR स्कैन करके ही होगी, QR स्कैन कीजिए।";
+        noticeEl.innerText = "Yeh attendance sirf QR scan karke hi hogi, QR scan kijiye.";
       }
       return;
     }
