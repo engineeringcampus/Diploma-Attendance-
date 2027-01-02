@@ -3,12 +3,12 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#163A8A">
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0 !important;
-    padding: 0 0 36px 0 !important;
+    padding: 0 0 44px 0 !important;
     background: #f8fafc !important;
     background-color: #f8fafc !important;
     width: 100%;
@@ -23,9 +23,12 @@
     background: #f8fafc;
   }
 
-  /* Flat Rectangular Top Bar */
+  /* Fixed Rectangular Top Bar */
   .top-bar {
-    background: #2563EB;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #163A8A;
     color: #ffffff;
     padding: 12px 14px;
     border-radius: 0;
@@ -34,22 +37,33 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    position: relative;
   }
   .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .bar-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; letter-spacing: -0.2px; }
+  .bar-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; }
   .bar-sub { font-size: 11.5px; color: rgba(255,255,255,0.9); font-weight: 600; margin-top: 2px; }
   .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-  .tri-bars-btn {
-    width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.16); display: inline-flex; flex-direction: column; justify-content: center;
-    gap: 4px; padding: 0 8px; cursor: pointer; flex-shrink: 0;
+  .plain-dots-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    padding: 4px 8px;
+    cursor: pointer;
+    line-height: 1;
   }
-  .tri-bars-btn span { display: block; height: 2px; background: #ffffff; border-radius: 2px; }
-  .tri-bars-btn span:nth-child(1) { width: 100%; }
-  .tri-bars-btn span:nth-child(2) { width: 72%; }
-  .tri-bars-btn span:nth-child(3) { width: 50%; }
+
+  .plain-back-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 4px 6px;
+    cursor: pointer;
+    line-height: 1;
+  }
 
   /* Left Slide-Out Drawer Menu */
   .drawer-backdrop {
@@ -58,75 +72,46 @@
   }
   .drawer-backdrop.open { display: block; }
   .side-drawer-panel {
-    width: 78%; max-width: 320px; height: 100%; background: #ffffff;
+    width: 80%; max-width: 330px; height: 100%; background: #ffffff;
     padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between;
-    overflow-y: auto; box-shadow: 4px 0 24px rgba(15, 23, 42, 0.16);
+    overflow-y: auto;
   }
   .drawer-top-profile {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: flex-start; justify-content: space-between;
     padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;
   }
-  .drawer-brand-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: #eff6ff; color: #1E40AF; border: 1px solid #bfdbfe;
-    padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  .drawer-brand-logo {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #163A8A; color: #FACC15; border: 2px solid #D97706;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; margin: 0 auto 6px auto;
   }
+  .drawer-welcome-txt { font-size: 14px; font-weight: 800; color: #0F172A; text-align: center; }
   .drawer-close-large {
     background: transparent; border: none; color: #0F172A;
-    font-size: 28px; line-height: 1; font-weight: 400; cursor: pointer; padding: 2px 6px;
+    font-size: 30px; line-height: 1; font-weight: 400; cursor: pointer; padding: 0 4px;
   }
-  .drawer-nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .drawer-nav-list { display: flex; flex-direction: column; gap: 6px; }
   .drawer-nav-btn {
-    width: 100%; padding: 11px 10px; border: none; background: transparent;
-    color: #0F172A; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    width: 100%; padding: 12px 10px; border: none; background: transparent;
+    color: #0F172A; font-size: 14.5px; font-weight: 800; cursor: pointer;
     text-align: left; border-radius: 9px; display: flex; align-items: center; gap: 10px;
   }
   .drawer-nav-btn:hover { background: #f1f5f9; }
+
   .drawer-social-wrap {
     margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
   }
-  .drawer-social-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+  .drawer-social-title { font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 8px; }
   .drawer-social-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .drawer-social-circle {
-    width: 36px; height: 36px; border-radius: 50%; color: #ffffff; text-decoration: none;
+    width: 38px; height: 38px; border-radius: 50%; color: #ffffff; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
   }
   .drawer-logout-btn {
-    width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
-    background: #DC2626; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: none;
+    background: #DC2626; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer;
     text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-
-  .drawer-sub-item { border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; margin-top: 4px; }
-  .drawer-sub-title-btn {
-    width: 100%; padding: 9px 11px; border: none; color: #ffffff; font-size: 12px; font-weight: 700;
-    cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
-  }
-  .drawer-sub-actions { display: none; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px; background: #f8fafc; }
-  .drawer-sub-actions.open { display: grid; }
-  .drawer-mini-btn {
-    padding: 6px 4px; border-radius: 7px; border: none; font-size: 11px; font-weight: 700;
-    cursor: pointer; text-align: center; color: #ffffff;
-  }
-  .dm-edit { background: #2563EB; }
-  .dm-dup { background: #D97706; }
-  .dm-del { background: #DC2626; }
-
-  .back-btn {
-    background: transparent; color: #ffffff; border: none; padding: 6px 8px;
-    border-radius: 6px; font-size: 18px; font-weight: 800; cursor: pointer; white-space: nowrap;
-  }
-  .sheet-plain-back-btn {
-    background: transparent; color: #ffffff; border: none; padding: 6px;
-    font-size: 18px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .sheet-plain-pencil-btn {
-    background: transparent; color: #ffffff; border: none; padding: 6px;
-    font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .sheet-plain-dots-btn {
-    background: transparent; color: #ffffff; border: none; padding: 6px;
-    font-size: 18px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
 
   .view-page { display: none; flex-direction: column; gap: 12px; padding: 0 10px; }
@@ -140,7 +125,7 @@
   .sec-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     font-size: 14.5px; font-weight: 800; color: #0F294A; background: #f1f5f9;
-    border-left: 4px solid #2563EB; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    border-left: 4px solid #163A8A; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
   }
 
   .tabs-row { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -148,7 +133,7 @@
     flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;
     background: #f1f5f9; color: #0F172A; font-size: 13px; font-weight: 700; cursor: pointer;
   }
-  .tab-btn.active { background: #2563EB; color: #ffffff; border-color: #2563EB; }
+  .tab-btn.active { background: #163A8A; color: #ffffff; border-color: #163A8A; }
 
   .range-pair { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .range-pair .sel, .range-pair .inp { margin-bottom: 0; flex: 1; }
@@ -161,23 +146,13 @@
     min-height: 42px;
   }
   .txtarea { min-height: 82px; resize: vertical; }
-  .inp:focus, .sel:focus, .txtarea:focus { border-color: #2563EB; }
-
-  .profile-pass-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
-    background: #f8fafc; margin-bottom: 10px;
-  }
-  .profile-pass-masked { font-size: 14px; font-weight: 800; color: #0F172A; letter-spacing: 2px; }
-  .profile-pass-edit-btn {
-    background: transparent; border: none; color: #2563EB; font-size: 16px; cursor: pointer; padding: 4px 6px;
-  }
+  .inp:focus, .sel:focus, .txtarea:focus { border-color: #163A8A; }
 
   .sub-cfg-box { margin-top: 4px; margin-bottom: 8px; }
   .cfg-row-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
   .cfg-row-item .inp, .cfg-row-item .sel { margin-bottom: 0; padding: 7px 8px; font-size: 12px; min-height: 36px; }
   .small-add-btn {
-    padding: 8px 12px; border-radius: 9px; border: none; background: #2563EB; color: #ffffff;
+    padding: 8px 12px; border-radius: 9px; border: none; background: #163A8A; color: #ffffff;
     font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 4px; min-height: 38px;
   }
   .small-rm-btn {
@@ -191,14 +166,14 @@
 
   .btn-wide-primary {
     display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 10px; border: none;
-    background: #2563EB; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
+    background: #163A8A; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
   }
   .btn-wide-green {
     display: block; width: 100%; margin-top: 4px; padding: 12px 16px; border-radius: 10px; border: none;
     background: #15803D; color: #ffffff; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px;
   }
 
-  /* 75% Bright Plate Modal for Three-Dot Menu */
+  /* Wide Plate Backdrop (no heading, no arrow) */
   .plate-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
     z-index: 1800; align-items: flex-end; justify-content: center; padding: 12px;
@@ -206,49 +181,46 @@
   .plate-backdrop.open { display: flex; }
   .plate-sheet {
     width: 100%; max-width: 480px; height: 75vh; max-height: 620px;
-    background: #ffffff; border-radius: 18px; padding: 16px;
-    border: 1px solid #e2e8f0; box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
-    display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+    background: #ffffff; border-radius: 16px; padding: 14px;
+    border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
   }
-  .plate-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 4px;
+  .plate-top-close-row { display: flex; justify-content: flex-end; }
+  .plate-close-plain {
+    background: transparent; border: none; color: #0F172A;
+    font-size: 28px; line-height: 1; cursor: pointer; padding: 0 4px;
   }
-  .plate-title { font-size: 16px; font-weight: 800; color: #0F172A; }
-  .plate-close-btn {
-    width: 34px; height: 34px; border-radius: 8px; border: 1px solid #cbd5e1;
-    background: #f8fafc; color: #0F172A; font-size: 16px; font-weight: 800; cursor: pointer;
+  .plate-wide-strip {
+    width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #0F172A; font-size: 14px; font-weight: 800;
+    cursor: pointer; text-align: left;
   }
-  .plate-action-item {
-    width: 100%; padding: 13px 14px; border-radius: 11px; border: 1px solid #e2e8f0;
-    background: #ffffff; color: #0F172A; font-size: 13.5px; font-weight: 700;
-    cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;
+  .plate-wide-strip.danger {
+    background: #DC2626; color: #ffffff; border-color: #DC2626;
   }
-  .plate-action-item:hover { background: #f8fafc; }
-  .plate-action-item.danger { color: #DC2626; border-color: #fecaca; background: #fef2f2; }
 
-  .action-hint { text-align: left; font-size: 12px; font-weight: 700; color: #2563EB; margin-bottom: 4px; min-height: 16px; }
+  .action-hint { text-align: left; font-size: 12px; font-weight: 700; color: #163A8A; margin-bottom: 4px; min-height: 16px; }
   .past-period-note {
     font-size: 12px; font-weight: 600; color: #2563EB; background: transparent;
     border: none; padding: 2px 0 8px 0; margin-bottom: 4px; line-height: 1.45;
   }
   .note-prefix-red { color: #DC4545; font-weight: 800; }
   .link-inline-btn {
-    background: none; border: none; color: #2563EB; font-size: 12px; font-weight: 700;
+    background: none; border: none; color: #163A8A; font-size: 12px; font-weight: 700;
     text-decoration: underline; cursor: pointer; padding: 4px 0;
   }
 
   .empty-att-cta { text-align: center; padding: 22px 12px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #ffffff; }
 
-  /* Bright Subject Cards (clickable anywhere, no Open button) */
-  .bright-subject-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 14px 16px; border-radius: 12px; background: #ffffff;
-    border: 1px solid #e2e8f0; border-left: 5px solid #2563EB;
-    margin-bottom: 10px; cursor: pointer;
+  /* Single-line Subject Card (only subject name, no arrow, no Open button) */
+  .subject-single-card {
+    display: flex; align-items: center;
+    padding: 15px 16px; border-radius: 10px;
+    margin-bottom: 10px; cursor: pointer; color: #ffffff;
   }
-  .bright-subject-card:hover { background: #f8fafc; }
-  .bright-subject-title { font-size: 14.5px; font-weight: 800; color: #0F172A; min-width: 0; flex: 1; }
+  .subject-single-title {
+    font-size: 16px; font-weight: 800; color: #ffffff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+  }
 
   .trash-row-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
@@ -268,7 +240,7 @@
   .modal-backdrop.open { display: flex; }
   .modal-card {
     background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px;
-    width: 100%; max-width: 360px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+    width: 100%; max-width: 360px;
   }
   .modal-title { font-size: 15px; font-weight: 800; color: #0F172A; margin-bottom: 6px; }
   .modal-desc { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 14px; line-height: 1.5; }
@@ -289,7 +261,7 @@
 
   .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .cal-nav-btn {
-    background: #2563EB; color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px;
+    background: #163A8A; color: #ffffff; border: none; padding: 8px 12px; border-radius: 8px;
     font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
   .cal-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -308,19 +280,20 @@
 
   .all-btn-full {
     width: 100%; padding: 10px 12px; border-radius: 9px; border: none;
-    background: #2563EB; color: #ffffff;
+    background: #163A8A; color: #ffffff;
     font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; margin-bottom: 8px;
   }
   .months-3col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .uniform-period-btn {
-    width: 100%; padding: 9px 6px; border-radius: 8px; border: none; background: #2563EB;
+    width: 100%; padding: 9px 6px; border-radius: 8px; border: none; background: #163A8A;
     color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap;
   }
 
-  /* Flat Rectangular Sheet Top Bar */
+  /* Fixed Rectangular Sheet Top Bar */
   .gsheet-topbar {
-    position: relative; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; color: #ffffff; border-radius: 0; padding: 10px 12px; margin: 0 -10px 8px -10px;
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; color: #ffffff; border-radius: 0; padding: 11px 12px; margin: 0 -10px 8px -10px;
   }
   .gsheet-title-wrap { min-width: 0; flex: 1; }
   .gsheet-sub-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -331,7 +304,7 @@
   .drawer-heading-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
     font-size: 15px; font-weight: 800; color: #ffffff;
-    background: #2563EB; border-radius: 8px; padding: 6px 8px 6px 12px;
+    background: #163A8A; border-radius: 8px; padding: 6px 8px 6px 12px;
   }
   .drawer-icon-del-btn {
     width: 32px; height: 32px; border-radius: 8px; border: none; background: #ffffff;
@@ -366,7 +339,7 @@
 
   .student-plain-mark { color: #111827; font-weight: 800; font-size: 12px; }
   .student-college-banner {
-    font-size: 20px; font-weight: 900; color: #0F172A; white-space: nowrap;
+    font-size: 20px; font-weight: 900; color: #0F294A; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
   }
   .student-stat-grid {
@@ -386,20 +359,32 @@
     box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.35); pointer-events: none;
   }
 
-  .floating-qr-fab {
-    position: fixed; right: 16px; bottom: 16px; width: 48px; height: 48px;
-    border-radius: 50%; border: none; background: #2563EB; color: #ffffff;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22); display: none;
-    align-items: center; justify-content: center; cursor: pointer; z-index: 1200;
+  /* Bottom-Right Controls Stack */
+  .bottom-right-controls {
+    position: fixed; right: 16px; bottom: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 1200;
   }
-  .floating-qr-fab.show { display: inline-flex; }
+  .round-fab-btn {
+    width: 48px; height: 48px; border-radius: 50%; border: none;
+    background: #163A8A; color: #ffffff; font-size: 18px; font-weight: 800;
+    display: none; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .round-fab-btn.show { display: inline-flex; }
+  .three-strip-fab-btn {
+    width: 48px; height: 42px; border-radius: 10px; border: none;
+    background: #163A8A; color: #ffffff;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; padding: 0 10px;
+  }
+  .three-strip-fab-btn.show { display: inline-flex; }
+  .three-strip-fab-btn span { display: block; width: 100%; height: 2.5px; background: #ffffff; border-radius: 2px; }
 
   .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
   .stat-tile {
     background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
     padding: 10px; cursor: pointer; text-align: left;
   }
-  .stat-tile.active { border-color: #2563EB; background: #eff6ff; }
+  .stat-tile.active { border-color: #163A8A; background: #eff6ff; }
   .stat-tile-lbl { font-size: 11px; font-weight: 700; color: #475569; }
   .stat-tile-val { font-size: 18px; font-weight: 800; color: #0F172A; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
@@ -409,7 +394,7 @@
   }
   .admin-row-main { font-size: 13.5px; font-weight: 800; color: #0F172A; }
   .admin-row-sub { font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px; }
-  .admin-row-meta { font-size: 11px; font-weight: 700; color: #2563EB; margin-top: 2px; }
+  .admin-row-meta { font-size: 11px; font-weight: 700; color: #163A8A; margin-top: 2px; }
 
   .report-preview-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 10px; color: #0F172A; }
   .preview-hero-card { color: #ffffff; padding: 12px; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
@@ -422,16 +407,14 @@
 
   <div id="portalHeaderBar" class="top-bar">
     <div class="header-left">
-      <button type="button" id="topMenuToggleBtn" class="tri-bars-btn" style="display:none;" onclick="toggleTopDrawerMenu()" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
       <div>
         <div id="portalMainTitle" class="bar-title">Diploma Attendance</div>
         <div id="portalSubLine" class="bar-sub">Digital Student Attendance Management</div>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="portalBackBtn" class="back-btn" style="display:none;" onclick="goBackView()">←</button>
+      <button type="button" id="topMenuToggleBtn" class="plain-dots-btn" style="display:none;" onclick="toggleTopDrawerMenu()" aria-label="Menu">⋮</button>
+      <button type="button" id="portalBackBtn" class="plain-back-btn" style="display:none;" onclick="goBackView()" aria-label="Back">←</button>
     </div>
   </div>
 
@@ -440,9 +423,9 @@
     <div class="side-drawer-panel" onclick="event.stopPropagation()">
       <div>
         <div class="drawer-top-profile">
-          <div class="drawer-brand-chip">
-            <span>EC</span>
-            <span>Diploma Attendance</span>
+          <div style="flex:1;">
+            <div class="drawer-brand-logo">EC</div>
+            <div id="drawerWelcomeText" class="drawer-welcome-txt">Welcome User</div>
           </div>
           <button type="button" class="drawer-close-large" onclick="closeTopDrawerMenu()" aria-label="Close menu">×</button>
         </div>
@@ -452,23 +435,22 @@
             <span>🏠</span><span>Home</span>
           </button>
           <button type="button" id="drawerAddBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAddEntryView();">
-            <span>➕</span><span>Add New Attendance Sheet</span>
+            <span>➕</span><span>Add New Attendance</span>
           </button>
-          <div id="drawerSubjectActions"></div>
           <button type="button" id="drawerStudentAddBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">
             <span>🎓</span><span>Add Your Attendance</span>
           </button>
           <button type="button" id="drawerAdminBtn" class="drawer-nav-btn" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">
             <span>🛡️</span><span>Admin Panel</span>
           </button>
-          <button type="button" id="drawerTrashBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openTrashView();">
-            <span>🗑️</span><span>Trash</span>
-          </button>
           <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openAccountView();">
             <span>👤</span><span>My Profile</span>
           </button>
-          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openChangePasswordView();">
-            <span>🔒</span><span>Change Password</span>
+          <button type="button" id="drawerTrashBtn" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openTrashView();">
+            <span>🗑️</span><span>Trash</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" onclick="closeTopDrawerMenu();openHelpGuideView();">
+            <span>📘</span><span>Attendance Guide</span>
           </button>
         </div>
 
@@ -487,31 +469,13 @@
     </div>
   </div>
 
-  <!-- 75% BRIGHT PLATE FOR THREE-DOT MENU -->
+  <!-- WIDE PLATE FOR THREE-STRIP / SHEET OPTIONS -->
   <div id="threeDotPlateBackdrop" class="plate-backdrop" onclick="handlePlateBackdropClick(event)">
     <div class="plate-sheet" onclick="event.stopPropagation()">
-      <div class="plate-header">
-        <span class="plate-title">Options</span>
-        <button type="button" class="plate-close-btn" onclick="closeThreeDotMenu()" aria-label="Close">×</button>
+      <div class="plate-top-close-row">
+        <button type="button" class="plate-close-plain" onclick="closeThreeDotMenu()" aria-label="Close">×</button>
       </div>
-      <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openCommaPageView();">
-        <span>⚡ Quick Entry</span><span>→</span>
-      </button>
-      <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">
-        <span>🧩 Student Fields Settings</span><span>→</span>
-      </button>
-      <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">
-        <span>📄 Send PDF to Email</span><span>→</span>
-      </button>
-      <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">
-        <span>📊 Send Sheet to Email</span><span>→</span>
-      </button>
-      <button type="button" class="plate-action-item" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">
-        <span>✉️ Send Student Details to Email</span><span>→</span>
-      </button>
-      <button type="button" class="plate-action-item danger" onclick="closeThreeDotMenu();logoutUser();">
-        <span>↪ Logout</span><span>→</span>
-      </button>
+      <div id="plateDynamicStripsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
@@ -540,7 +504,7 @@
         <input type="password" id="loginPassInput" class="inp" placeholder="Enter Password" required>
 
         <div id="deviceVerifyWrap" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:8px;">
-          <div class="lbl" style="color:#2563EB;">New Device Verification</div>
+          <div class="lbl" style="color:#163A8A;">New Device Verification</div>
           <label class="lbl" for="deviceVerifyCodeInput">Email Verification Code *</label>
           <input type="text" id="deviceVerifyCodeInput" class="inp" placeholder="Enter 6-Digit Code">
           <label class="lbl" for="deviceTrustModeSelect">Device Access Duration *</label>
@@ -620,7 +584,7 @@
     </div>
   </div>
 
-  <!-- 2. ATTENDANCE LIST / STUDENT SCANNER VIEW -->
+  <!-- 2. SUBJECT LIST / STUDENT SCANNER VIEW -->
   <div id="view-subjects" class="view-page">
     <div id="studentPrimaryScannerBox" class="card-box" style="display:none;">
       <div class="sec-head">QR Scan</div>
@@ -651,12 +615,6 @@
 
       <label class="lbl" for="accDesignationInput">Designation *</label>
       <input type="text" id="accDesignationInput" class="inp" placeholder="Enter Designation">
-
-      <label class="lbl">Password</label>
-      <div class="profile-pass-row">
-        <span class="profile-pass-masked">••••••••</span>
-        <button type="button" class="profile-pass-edit-btn" onclick="openChangePasswordView()" aria-label="Change Password">✏️</button>
-      </div>
 
       <div id="profileMsg" class="action-hint"></div>
       <button type="button" id="saveProfileBtn" class="btn-wide-green" onclick="saveProfileChanges()">Save Profile</button>
@@ -740,6 +698,21 @@
         <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
       </div>
       <div id="qrDirectVisualBox" style="margin-top:14px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- 2I. ATTENDANCE GUIDE VIEW -->
+  <div id="view-help-guide" class="view-page">
+    <div class="card-box">
+      <div class="sec-head">Attendance Guide</div>
+      <div class="admin-clean-row">
+        <div class="admin-row-main">Subject Cards & Color Sync</div>
+        <div class="admin-row-sub">Tap any subject card to open its calendar and sheet in matching color.</div>
+      </div>
+      <div class="admin-clean-row">
+        <div class="admin-row-main">Quick Entry & Email Reports</div>
+        <div class="admin-row-sub">Use the bottom-right three-strip button on calendar for Quick Entry, Fields Settings, PDF, and Sheet export.</div>
+      </div>
     </div>
   </div>
 
@@ -923,13 +896,13 @@
   <!-- 5. GOOGLE SHEET STYLE ATTENDANCE VIEW -->
   <div id="view-sheet" class="view-page">
     <div id="sheetColorfulHeader" class="gsheet-topbar">
-      <button type="button" class="sheet-plain-back-btn" onclick="goBackView()" aria-label="Back">←</button>
+      <button type="button" class="plain-back-btn" onclick="goBackView()" aria-label="Back">←</button>
       <div class="gsheet-title-wrap">
         <div id="sheetTitleLine" class="gsheet-sub-name">Subject</div>
         <div id="sheetUserIdLine" class="gsheet-userid-line">User ID: </div>
       </div>
-      <button type="button" id="sheetPencilBtn" class="sheet-plain-pencil-btn" onclick="togglePencilEdit()" aria-label="Edit student">✏️</button>
-      <button type="button" id="sheetDotsBtn" class="sheet-plain-dots-btn" onclick="toggleThreeDotMenu()" aria-label="More options">⋮</button>
+      <button type="button" id="sheetPencilBtn" class="plain-back-btn" onclick="togglePencilEdit()" aria-label="Edit student">✏️</button>
+      <button type="button" id="sheetDotsBtn" class="plain-dots-btn" onclick="openSheetActionPlate()" aria-label="Sheet actions">⋮</button>
     </div>
 
     <div id="studentPersonalSummaryCard" class="card-box" style="display:none;margin-bottom:8px;"></div>
@@ -950,6 +923,28 @@
 
       <label class="lbl" for="penSerialSelect">Serial No</label>
       <select id="penSerialSelect" class="sel" onchange="onPencilSerialChange()"></select>
+
+      <div class="range-pair">
+        <div style="flex:1;">
+          <label class="lbl" for="penRoll">Roll No *</label>
+          <input type="text" id="penRoll" class="inp" placeholder="Roll No">
+        </div>
+        <div style="flex:1;">
+          <label class="lbl" for="penName">Student Name *</label>
+          <input type="text" id="penName" class="inp" placeholder="Student Name">
+        </div>
+      </div>
+
+      <div class="range-pair">
+        <div style="flex:1;">
+          <label class="lbl" for="penMobile">Mobile No</label>
+          <input type="tel" id="penMobile" class="inp" maxlength="10" placeholder="Mobile No" oninput="onlyDigits(this, 10)">
+        </div>
+        <div style="flex:1;">
+          <label class="lbl" for="penEmail">Email ID</label>
+          <input type="email" id="penEmail" class="inp" placeholder="Email ID">
+        </div>
+      </div>
 
       <div id="pencilDynamicFieldsWrap"></div>
       <button type="button" class="btn-wide-green" onclick="savePencilStudent()">Save</button>
@@ -1051,10 +1046,13 @@
     </div>
   </div>
 
-  <!-- BOTTOM-RIGHT ACTION / SCAN / MENU FAB -->
-  <button type="button" id="floatingQrIconBtn" class="floating-qr-fab" onclick="handleFloatingQrIconClick()" aria-label="Action">
-    <span id="fabInnerContent">⋮</span>
-  </button>
+  <!-- BOTTOM-RIGHT QR & THREE-STRIP MENU CONTROLS -->
+  <div class="bottom-right-controls">
+    <button type="button" id="floatingQrRoundBtn" class="round-fab-btn" onclick="handleQrRoundFabClick()" aria-label="QR">QR</button>
+    <button type="button" id="floatingThreeStripBtn" class="three-strip-fab-btn" onclick="openCalendarThreeStripPlate()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 
 </div>
 <script>
@@ -1320,31 +1318,37 @@
     return out;
   }
 
+  /* Professional Changeable Subject Palettes */
   const SUBJECT_THEMES = [
-    { gradient: "#EA580C", borderBottom: "#C2410C", accentText: "#EA580C", solid: "#EA580C" },
-    { gradient: "#0D9488", borderBottom: "#0F766E", accentText: "#0D9488", solid: "#0D9488" },
-    { gradient: "#4F46E5", borderBottom: "#4338CA", accentText: "#4F46E5", solid: "#4F46E5" },
-    { gradient: "#E11D48", borderBottom: "#BE123C", accentText: "#E11D48", solid: "#E11D48" },
-    { gradient: "#0284C7", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
-    { gradient: "#7C3AED", borderBottom: "#6D28D9", accentText: "#7C3AED", solid: "#7C3AED" },
-    { gradient: "#059669", borderBottom: "#047857", accentText: "#059669", solid: "#059669" }
+    { gradient: "#1D4ED8", borderBottom: "#1E40AF", accentText: "#1D4ED8", solid: "#1D4ED8" },
+    { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
+    { gradient: "#4338CA", borderBottom: "#3730A3", accentText: "#4338CA", solid: "#4338CA" },
+    { gradient: "#047857", borderBottom: "#065F46", accentText: "#047857", solid: "#047857" },
+    { gradient: "#B45309", borderBottom: "#92400E", accentText: "#B45309", solid: "#B45309" },
+    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" }
   ];
 
   const CLASS_SCOPE_THEMES = [
-    { gradient: "#6D28D9", borderBottom: "#5B21B6", accentText: "#6D28D9", solid: "#6D28D9" },
-    { gradient: "#0D9488", borderBottom: "#0F766E", accentText: "#0D9488", solid: "#0D9488" },
-    { gradient: "#BE123C", borderBottom: "#9F1239", accentText: "#BE123C", solid: "#BE123C" },
-    { gradient: "#1D4ED8", borderBottom: "#1E40AF", accentText: "#1D4ED8", solid: "#1D4ED8" }
+    { gradient: "#3730A3", borderBottom: "#312E81", accentText: "#3730A3", solid: "#3730A3" },
+    { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
+    { gradient: "#1E40AF", borderBottom: "#1E3A8A", accentText: "#1E40AF", solid: "#1E40AF" }
   ];
 
   const OTHERS_SCOPE_THEMES = [
-    { gradient: "#0284C7", borderBottom: "#0369A1", accentText: "#0284C7", solid: "#0284C7" },
-    { gradient: "#DB2777", borderBottom: "#BE185D", accentText: "#DB2777", solid: "#DB2777" },
-    { gradient: "#65A30D", borderBottom: "#4D7C0F", accentText: "#65A30D", solid: "#65A30D" },
-    { gradient: "#D97706", borderBottom: "#B45309", accentText: "#D97706", solid: "#D97706" }
+    { gradient: "#0369A1", borderBottom: "#075985", accentText: "#0369A1", solid: "#0369A1" },
+    { gradient: "#047857", borderBottom: "#065F46", accentText: "#047857", solid: "#047857" },
+    { gradient: "#B45309", borderBottom: "#92400E", accentText: "#B45309", solid: "#B45309" }
   ];
 
-  const DEFAULT_PORTAL_GRADIENT = "#2563EB";
+  /* Top bar palette from 219786.png */
+  const DEFAULT_PORTAL_GRADIENT = "#163A8A";
+
+  function syncMetaThemeColor(colorHex) {
+    const metaTag = document.querySelector('meta[name="theme-color"]');
+    if (metaTag && colorHex) {
+      metaTag.setAttribute("content", colorHex);
+    }
+  }
 
   function getEntryScope(item) {
     const s = String((item && item.attendanceScope) || "subject").trim().toLowerCase();
@@ -1369,35 +1373,85 @@
   }
 
   function updateFloatingQrVisibility(viewId) {
-    const fab = document.getElementById("floatingQrIconBtn");
-    const fabInner = document.getElementById("fabInnerContent");
-    if (!fab || !fabInner) return;
+    const qrFab = document.getElementById("floatingQrRoundBtn");
+    const stripFab = document.getElementById("floatingThreeStripBtn");
+    if (!qrFab || !stripFab) return;
 
-    if (isStudentUser(store.currentUser) && viewId === "view-subjects") {
-      fabInner.innerText = "📷";
-      fab.classList.add("show");
-      return;
-    }
+    const item = getActiveEntry();
+    const showQr = Boolean(item && item.entryMarkingMethod === "qr" && (viewId === "view-calendar" || viewId === "view-subjects"));
+    const showThreeStrip = viewId === "view-calendar";
 
-    if (viewId === "view-calendar") {
-      fabInner.innerText = "⋮";
-      fab.classList.add("show");
-      return;
-    }
-
-    fab.classList.remove("show");
+    qrFab.classList.toggle("show", showQr);
+    stripFab.classList.toggle("show", showThreeStrip);
   }
 
-  async function handleFloatingQrIconClick() {
-    const curView = store.stack[store.stack.length - 1];
-    if (isStudentUser(store.currentUser) && curView === "view-subjects") {
+  async function handleQrRoundFabClick() {
+    const item = getActiveEntry();
+    if (isStudentUser(store.currentUser)) {
       document.getElementById("studentPrimaryScannerBox").style.display = "block";
+      setView("view-subjects", false);
       await mountScannerIntoContainer("studentMainScannerArea", "studentMainScanStatus");
       return;
     }
-    if (curView === "view-calendar") {
-      toggleThreeDotMenu();
+    if (item && item.entryMarkingMethod === "qr") {
+      openQrGeneratorScreen();
     }
+  }
+
+  function openCalendarThreeStripPlate() {
+    const item = getActiveEntry();
+    if (!item) return;
+    const wrap = document.getElementById("plateDynamicStripsWrap");
+    wrap.innerHTML = `
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openCommaPageView();">Quick Entry</button>
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">Send PDF to Email</button>
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">Send Sheet to Email</button>
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">Send Student Details to Email</button>
+      <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
+    `;
+    document.getElementById("threeDotPlateBackdrop").classList.add("open");
+  }
+
+  function openSheetActionPlate() {
+    const item = getActiveEntry();
+    if (!item) return;
+    const wrap = document.getElementById("plateDynamicStripsWrap");
+    wrap.innerHTML = `
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEditEntryView('${esc(item.id)}');">Edit</button>
+      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();copyEntryIndependent('${esc(item.id)}');">Duplicate</button>
+      <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();askDeleteEntry('${esc(item.id)}');">Delete</button>
+    `;
+    document.getElementById("threeDotPlateBackdrop").classList.add("open");
+  }
+
+  async function openStudentScanView() {
+    document.getElementById("qrScreenHeading").innerText = "QR Scan";
+    document.getElementById("qrTeacherDurationWrap").style.display = "none";
+    setView("view-qr-generator", true);
+    await mountScannerIntoContainer("qrDirectVisualBox", "qrCameraStatus");
+  }
+
+  function openQrGeneratorScreen() {
+    stopStudentQrCamera();
+    const item = getActiveEntry();
+    if (!item) return;
+    document.getElementById("qrScreenHeading").innerText = "QR Code";
+    document.getElementById("qrTeacherDurationWrap").style.display = "block";
+    document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
+    document.getElementById("qrDirectVisualBox").innerHTML = "";
+    setView("view-qr-generator", true);
+  }
+
+  function renderDirectQrVisual() {
+    const item = getActiveEntry();
+    const box = document.getElementById("qrDirectVisualBox");
+    if (!item || !box) return;
+    const sec = Math.max(15, Math.min(300, parseInt(document.getElementById("selQrScreenDuration").value, 10) || 60));
+    const dt = store.selectedDate || toIso(new Date());
+    const payload = JSON.stringify({ entryId: item.id, uniqueId: item.uniqueId, date: dt, validSec: sec, issuedAt: Date.now() });
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    box.innerHTML = `<img src="${esc(qrApiUrl)}" alt="QR Code" style="width:220px;height:220px;border-radius:12px;">`;
   }
 
   function applyActiveSubjectTheme(viewId) {
@@ -1411,6 +1465,7 @@
 
     if (!isSubjectScopedView) {
       headerBar.style.background = DEFAULT_PORTAL_GRADIENT;
+      syncMetaThemeColor("#163A8A");
       return;
     }
 
@@ -1419,6 +1474,7 @@
 
     headerBar.style.background = th.solid;
     sheetHeader.style.background = th.solid;
+    syncMetaThemeColor(th.solid);
 
     document.querySelectorAll(".cal-nav-btn, .uniform-period-btn").forEach(btn => {
       btn.style.background = th.solid;
@@ -1642,6 +1698,10 @@
     document.getElementById("studentJoinFormFieldsWrap").innerHTML = "";
     document.getElementById("btnSaveStudentSelfJoin").style.display = "none";
     setView("view-student-join", true);
+  }
+
+  function openHelpGuideView() {
+    setView("view-help-guide", true);
   }
 
   function verifyStudentTargetUserId() {
@@ -2182,44 +2242,20 @@
   }
 
   function toggleTopDrawerMenu() {
-    rebuildDrawerSubjectButtons();
-    document.getElementById("leftDrawerBackdrop").classList.toggle("open");
-  }
-  function closeTopDrawerMenu() { document.getElementById("leftDrawerBackdrop").classList.remove("open"); }
-  function handleLeftDrawerBackdropClick(ev) { if (ev.target && ev.target.id === "leftDrawerBackdrop") closeTopDrawerMenu(); }
-  function toggleDrawerSubjectActions(entryId) { store.expandedDrawerEntryId = store.expandedDrawerEntryId === entryId ? "" : entryId; rebuildDrawerSubjectButtons(); }
-
-  function rebuildDrawerSubjectButtons() {
-    const wrap = document.getElementById("drawerSubjectActions");
+    const welcomeEl = document.getElementById("drawerWelcomeText");
+    if (welcomeEl) {
+      welcomeEl.innerText = isStudentUser(store.currentUser) ? "Welcome Student" : "Welcome User";
+    }
     const isStudent = isStudentUser(store.currentUser);
     const canAdd = store.currentUser && store.currentUser.canAdd !== false && !isStudent;
-
     document.getElementById("drawerAddBtn").style.display = canAdd ? "flex" : "none";
     document.getElementById("drawerTrashBtn").style.display = canAdd ? "flex" : "none";
     document.getElementById("drawerStudentAddBtn").style.display = (store.currentUser && isStudent) ? "flex" : "none";
     document.getElementById("drawerAdminBtn").style.display = isAdminUser(store.currentUser) ? "flex" : "none";
-
-    const list = store.entries.filter(s => !s.inTrash);
-    if (!canAdd || !list.length) { wrap.innerHTML = ""; return; }
-
-    wrap.innerHTML = list.map((item, i) => {
-      const th = getSubjectTheme(Object.assign({}, item, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : i }));
-      const isOpen = store.expandedDrawerEntryId === item.id;
-      return `
-        <div class="drawer-sub-item">
-          <button type="button" class="drawer-sub-title-btn" style="background:${th.solid};" onclick="toggleDrawerSubjectActions('${esc(item.id)}')">
-            <span>${esc(getEntryDisplayTitle(item))}</span>
-            <span>${isOpen ? '↑' : '↓'}</span>
-          </button>
-          <div class="drawer-sub-actions ${isOpen ? 'open' : ''}">
-            <button type="button" class="drawer-mini-btn dm-edit" onclick="closeTopDrawerMenu();openEditEntryView('${esc(item.id)}');">Edit</button>
-            <button type="button" class="drawer-mini-btn dm-dup" onclick="closeTopDrawerMenu();copyEntryIndependent('${esc(item.id)}');">Duplicate</button>
-            <button type="button" class="drawer-mini-btn dm-del" onclick="closeTopDrawerMenu();askDeleteEntry('${esc(item.id)}');">Delete</button>
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("leftDrawerBackdrop").classList.toggle("open");
   }
+  function closeTopDrawerMenu() { document.getElementById("leftDrawerBackdrop").classList.remove("open"); }
+  function handleLeftDrawerBackdropClick(ev) { if (ev.target && ev.target.id === "leftDrawerBackdrop") closeTopDrawerMenu(); }
 
   async function apiCall(payload) {
     const res = await fetch(SCRIPT_WEB_APP_URL, {
@@ -2248,7 +2284,7 @@
     const backEl = document.getElementById("portalBackBtn");
     const drawerBtn = document.getElementById("topMenuToggleBtn");
 
-    drawerBtn.style.display = (viewId === "view-subjects" && store.currentUser) ? "inline-flex" : "none";
+    drawerBtn.style.display = (viewId === "view-subjects" && store.currentUser) ? "inline-block" : "none";
 
     if (viewId === "view-auth" || viewId === "view-subjects") {
       backEl.style.display = "none";
@@ -2257,7 +2293,7 @@
       if (viewId !== "view-subjects") {
         document.getElementById("studentPrimaryScannerBox").style.display = "none";
       }
-    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join"].includes(viewId)) {
+    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join", "view-help-guide"].includes(viewId)) {
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
@@ -2302,7 +2338,7 @@
     const msg = document.getElementById("fpStatusMsg");
     const btn = document.getElementById("sendResetCodeBtn");
     if (!email) return;
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Sending reset code...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Sending reset code...";
     try {
       const res = await apiCall({ action: "forgot_password", email });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -2319,7 +2355,7 @@
     const msg = document.getElementById("fpStatusMsg");
     const btn = document.getElementById("confirmResetPassBtn");
     if (!email || !code || !newPassword) return;
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Updating password...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Updating password...";
     try {
       const res = await apiCall({ action: "reset_password", email, code, newPassword });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -2347,7 +2383,7 @@
     const confirmPassword = document.getElementById("regConfirmPassInput").value;
     const deviceId = getOrCreateDeviceId();
     if (password !== confirmPassword) { msg.style.color = "#DC4545"; msg.innerText = "Passwords do not match."; return; }
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Registering...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Registering...";
     try {
       const res = await apiCall({ action: "register_user", name, mobile, email, designation, password, confirmPassword, deviceId });
       if (!res.ok) { msg.style.color = "#DC4545"; msg.innerText = res.error || "Registration failed."; return; }
@@ -2367,13 +2403,13 @@
     const identifier = document.getElementById("loginIdentifierInput").value.trim();
     const password = document.getElementById("loginPassInput").value;
     const deviceId = getOrCreateDeviceId();
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Logging in...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Logging in...";
     try {
       const res = await apiCall({ action: "login_user", identifier, password, deviceId });
       if (res && res.requiresDeviceVerification) {
         store.pendingDeviceAuth = { identifier, password, deviceId };
         document.getElementById("deviceVerifyWrap").style.display = "block";
-        msg.style.color = "#2563EB";
+        msg.style.color = "#163A8A";
         msg.innerText = res.message || "Verification code sent to your email.";
         return;
       }
@@ -2395,7 +2431,7 @@
     const trustMode = document.getElementById("deviceTrustModeSelect").value || "temporary";
     const msg = document.getElementById("authLoginMsg");
     if (!code) return;
-    msg.style.color = "#2563EB"; msg.innerText = "Verifying device...";
+    msg.style.color = "#163A8A"; msg.innerText = "Verifying device...";
     try {
       const res = await apiCall({
         action: "verify_device_login",
@@ -2510,7 +2546,7 @@
   async function openAdminPanelView() {
     if (!isAdminUser(store.currentUser)) return;
     const statusEl = document.getElementById("adminStatusMsg");
-    statusEl.style.color = "#2563EB";
+    statusEl.style.color = "#163A8A";
     statusEl.innerText = "Loading admin analytics...";
     setView("view-admin", true);
     try {
@@ -2619,7 +2655,7 @@
     if (!store.currentUser) return;
     const btn = document.getElementById("saveProfileBtn");
     const msg = document.getElementById("profileMsg");
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Saving...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Saving...";
     try {
       const res = await apiCall({
         action: "update_profile", userId: store.currentUser.id,
@@ -2650,7 +2686,7 @@
     const msg = document.getElementById("changePassMsg");
     if (!oldPassword || !newPassword || !confirmNewPassword) return;
     if (newPassword !== confirmNewPassword) { msg.style.color = "#DC4545"; msg.innerText = "New password and confirm password do not match."; return; }
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Updating...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Updating...";
     try {
       const res = await apiCall({ action: "change_password", userId: store.currentUser.id, oldPassword, newPassword });
       msg.style.color = res.ok ? "#15803D" : "#DC4545";
@@ -3015,7 +3051,7 @@
       typeLabel, sessionText, academicSession, startDate, endDate, markingConfig, students, records: mergedRecords
     };
 
-    btn.disabled = true; msg.style.color = "#2563EB"; msg.innerText = "Saving...";
+    btn.disabled = true; msg.style.color = "#163A8A"; msg.innerText = "Saving...";
     try {
       const res = await apiCall({
         action: "save_entry", userId: store.currentUser.id, userName: store.currentUser.name,
@@ -3066,9 +3102,8 @@
     wrap.innerHTML = list.map((item, i) => {
       const th = getSubjectTheme(Object.assign({}, item, { themeIdx: typeof item.themeIdx === "number" ? item.themeIdx : i }));
       return `
-        <div class="bright-subject-card" style="border-left-color:${th.solid};" onclick="openEntryCalendar('${esc(item.id)}')">
-          <div class="bright-subject-title">${esc(getEntryDisplayTitle(item))}</div>
-          <span style="font-size:14px;font-weight:800;color:${th.accentText};">→</span>
+        <div class="subject-single-card" style="background:${th.solid};" onclick="openEntryCalendar('${esc(item.id)}')">
+          <div class="subject-single-title">${esc(getEntryDisplayTitle(item))}</div>
         </div>
       `;
     }).join("");
@@ -3206,11 +3241,16 @@
 
   function renderPencilDynamicFields(item, st, idx) {
     const wrap = document.getElementById("pencilDynamicFieldsWrap");
-    const fields = normalizeStudentFieldsConfig(item);
+    const fields = normalizeStudentFieldsConfig(item).filter(f => !["rollNo", "name", "mobile", "email"].includes(f.key));
+    document.getElementById("penRoll").value = st ? getStudentFieldValue(st, "rollNo") : String(idx + 1);
+    document.getElementById("penName").value = st ? getStudentFieldValue(st, "name") : "";
+    document.getElementById("penMobile").value = st ? getStudentFieldValue(st, "mobile") : "";
+    document.getElementById("penEmail").value = st ? getStudentFieldValue(st, "email") : "";
+
     wrap.innerHTML = fields.map(f => {
-      const val = st ? getStudentFieldValue(st, f.key) : (f.key === "rollNo" ? String(idx + 1) : "");
+      const val = st ? getStudentFieldValue(st, f.key) : "";
       return `
-        <label class="lbl" for="dynField_${esc(f.key)}">${esc(f.label)}${f.key === "rollNo" || f.key === "name" ? " *" : ""}</label>
+        <label class="lbl" for="dynField_${esc(f.key)}">${esc(f.label)}</label>
         <input type="text" id="dynField_${esc(f.key)}" class="inp" value="${esc(val)}" placeholder="Enter ${esc(f.label)}">
       `;
     }).join("");
@@ -3237,18 +3277,25 @@
     const item = getActiveEntry(); if (!item) return;
     const idx = Math.max(0, parseInt(document.getElementById("penSerialSelect").value, 10) || 0);
     if (!item.students[idx]) return;
-    const fields = normalizeStudentFieldsConfig(item);
-    fields.forEach(f => {
+
+    const rollVal = document.getElementById("penRoll").value.trim() || String(idx + 1);
+    const rawNameVal = document.getElementById("penName").value.trim();
+    if (/\(\s*CR\s*\)/i.test(rawNameVal)) item.students[idx].role = "CR";
+    const cleanNameVal = stripCrTagFromName(rawNameVal);
+    const mobileVal = document.getElementById("penMobile").value.trim();
+    const emailVal = document.getElementById("penEmail").value.trim();
+
+    setStudentFieldValue(item.students[idx], "rollNo", rollVal);
+    setStudentFieldValue(item.students[idx], "name", cleanNameVal);
+    setStudentFieldValue(item.students[idx], "mobile", mobileVal);
+    setStudentFieldValue(item.students[idx], "email", emailVal);
+
+    const extraFields = normalizeStudentFieldsConfig(item).filter(f => !["rollNo", "name", "mobile", "email"].includes(f.key));
+    extraFields.forEach(f => {
       const el = document.getElementById(`dynField_${f.key}`);
-      if (!el) return;
-      let v = el.value.trim();
-      if (f.key === "name") {
-        if (/\(\s*CR\s*\)/i.test(v)) item.students[idx].role = "CR";
-        v = stripCrTagFromName(v);
-      }
-      if (f.key === "rollNo" && !v) v = String(idx + 1);
-      setStudentFieldValue(item.students[idx], f.key, v);
+      if (el) setStudentFieldValue(item.students[idx], f.key, el.value.trim());
     });
+
     item._changeSeq = (item._changeSeq || 0) + 1;
     renderGoogleSheet(); await syncEntrySilent(item);
   }
@@ -3270,7 +3317,6 @@
     loadStudentIntoPencilForm(item, idx); renderGoogleSheet(); await syncEntrySilent(item);
   }
 
-  function toggleThreeDotMenu() { document.getElementById("threeDotPlateBackdrop").classList.toggle("open"); }
   function closeThreeDotMenu() { document.getElementById("threeDotPlateBackdrop").classList.remove("open"); }
   function handlePlateBackdropClick(ev) { if (ev.target && ev.target.id === "threeDotPlateBackdrop") closeThreeDotMenu(); }
 
@@ -3585,7 +3631,7 @@
     const emailIncludeOption = document.getElementById("emailIncludeSelect").value || "both";
     const dates = getSelectedReportDates(item);
 
-    btn.disabled = true; statusEl.style.color = "#2563EB";
+    btn.disabled = true; statusEl.style.color = "#163A8A";
     statusEl.innerText = store.emailDispatchMode === "sheet" ? "Generating and sending Sheet..." : "Generating and sending PDF...";
     try {
       const res = await apiCall({
@@ -3693,8 +3739,8 @@
     const noticeEl = document.getElementById("sheetQrNoticeMsg");
     if (noticeEl) noticeEl.innerText = "";
 
-    document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-flex";
-    document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-flex";
+    document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-block";
+    document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-block";
 
     const headerEl = document.getElementById("sheetColorfulHeader");
     headerEl.style.background = th.solid;
