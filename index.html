@@ -292,16 +292,12 @@
   table.sheet-tbl td.sticky-roll, table.sheet-tbl td.sticky-name { background: #ffffff; }
   table.sheet-tbl th.sticky-roll, table.sheet-tbl th.sticky-name { z-index: 3; background: #15803D; color: #ffffff; }
 
-  tr.full-att-row td, tr.full-att-row td.sticky-roll, tr.full-att-row td.sticky-name {
-    background: #FEF08A !important; background-color: #FEF08A !important; color: #0F294A !important; font-weight: 900;
-  }
   .special-vert-cell {
     background: #ffffff !important; color: #EA580C !important; font-size: 10.5px; font-weight: 900;
     writing-mode: vertical-rl; text-orientation: mixed; padding: 8px 4px !important; max-width: 34px;
   }
   .pa-btn { padding: 4px 7px; border-radius: 6px; border: none; font-size: 11px; font-weight: 900; cursor: pointer; min-width: 28px; }
-  .pa-p-qr { background: #1E3A8A; color: #ffffff; }
-  .pa-p-manual { background: #111827; color: #ffffff; }
+  .pa-p { background: #16A34A; color: #ffffff; }
   .pa-a { background: #DC2626; color: #ffffff; }
 
   .floating-qr-fab {
@@ -347,6 +343,8 @@
     <div id="topDrawerMenu" class="top-dropdown">
       <button type="button" id="drawerAddBtn" class="menu-opt-btn green" onclick="closeTopDrawerMenu();openAddEntryView();">Add New Attendance Sheet</button>
       <div id="drawerSubjectActions" style="display:flex;flex-direction:column;gap:5px;"></div>
+      <button type="button" id="drawerStudentAddBtn" class="menu-opt-btn purple" style="display:none;" onclick="closeTopDrawerMenu();openStudentJoinView();">Add Your Attendance</button>
+      <button type="button" id="drawerStudentFieldsBtn" class="menu-opt-btn teal" style="display:none;" onclick="closeTopDrawerMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
       <button type="button" id="drawerAdminBtn" class="menu-opt-btn slate" style="display:none;" onclick="closeTopDrawerMenu();openAdminPanelView();">Admin Panel</button>
       <button type="button" class="menu-opt-btn teal" onclick="closeTopDrawerMenu();openAccountView();">Edit Account</button>
       <button type="button" id="drawerTrashBtn" class="menu-opt-btn amber" onclick="closeTopDrawerMenu();openTrashView();">Trash</button>
@@ -411,13 +409,13 @@
         <label class="lbl" for="regDesignationSelect">Designation *</label>
         <select id="regDesignationSelect" class="sel" onchange="toggleOtherDesignation()" required>
           <option value="">Select Designation</option>
-          <option value="Student">Student</option>
           <option value="Principal">Principal</option>
           <option value="HOD">HOD</option>
           <option value="Professor">Professor</option>
           <option value="Lecturer">Lecturer</option>
           <option value="Lab Instructor">Lab Instructor</option>
           <option value="CR (Class Representative)">CR (Class Representative)</option>
+          <option value="Student">Student</option>
           <option value="Others">Others</option>
         </select>
 
@@ -524,6 +522,57 @@
     </div>
   </div>
 
+  <!-- 2F. STUDENT ADD / EDIT ATTENDANCE BY USER ID VIEW -->
+  <div id="view-student-join" class="view-page">
+    <div class="card-box">
+      <div class="sec-head">Add Your Attendance</div>
+      <label class="lbl" for="inpStudentTargetUserId">User ID *</label>
+      <div class="range-pair">
+        <input type="text" id="inpStudentTargetUserId" class="inp" placeholder="Enter User ID">
+        <button type="button" class="small-add-btn" style="margin-top:0;white-space:nowrap;" onclick="verifyStudentTargetUserId()">Verify</button>
+      </div>
+      <div id="studentJoinMsg" class="action-hint"></div>
+      <div id="studentJoinFormFieldsWrap"></div>
+      <button type="button" id="btnSaveStudentSelfJoin" class="btn-wide-green" style="display:none;" onclick="saveStudentSelfAttendanceJoin()">Save Details</button>
+    </div>
+  </div>
+
+  <!-- 2G. STUDENT FIELDS SETTINGS VIEW -->
+  <div id="view-student-fields" class="view-page">
+    <div class="card-box">
+      <div class="sec-head">Student Fields Settings</div>
+      <label class="lbl" for="selTargetEntryForFields">Select Attendance Sheet</label>
+      <select id="selTargetEntryForFields" class="sel" onchange="loadStudentFieldsForSelectedEntry()"></select>
+      <div id="studentFieldsManagerList"></div>
+      <div class="range-pair" style="margin-top:6px;">
+        <input type="text" id="inpMgrFieldKey" class="inp" placeholder="Field key (e.g. regNo)">
+        <input type="text" id="inpMgrFieldLabel" class="inp" placeholder="Title (e.g. Registration No.)">
+        <button type="button" class="small-add-btn" style="margin-top:0;white-space:nowrap;" onclick="addMgrStudentField()">+ Add Field</button>
+      </div>
+      <button type="button" class="btn-wide-green" onclick="saveMgrStudentFields()">Save Fields</button>
+    </div>
+  </div>
+
+  <!-- 2H. QR TIMER & DIRECT QR SCREEN VIEW -->
+  <div id="view-qr-generator" class="view-page">
+    <div class="card-box">
+      <div class="sec-head">QR Code</div>
+      <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
+      <select id="selQrScreenDuration" class="sel" onchange="renderDirectQrVisual()">
+        <option value="15">15 Seconds</option>
+        <option value="30">30 Seconds</option>
+        <option value="45">45 Seconds</option>
+        <option value="60" selected>1 Minute</option>
+        <option value="120">2 Minutes</option>
+        <option value="180">3 Minutes</option>
+        <option value="240">4 Minutes</option>
+        <option value="300">5 Minutes</option>
+      </select>
+      <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
+      <div id="qrDirectVisualBox" style="margin-top:12px;text-align:center;"></div>
+    </div>
+  </div>
+
   <!-- 3. ADD / EDIT ENTRY VIEW -->
   <div id="view-add-subject" class="view-page">
     <form id="addEntryForm" class="card-box" onsubmit="saveEntry(event)">
@@ -573,7 +622,7 @@
         <option value="4th">4th</option>
         <option value="5th">5th</option>
         <option value="6th">6th</option>
-        <option value="Others">Others</option>
+        <option id="optSemesterOthers" value="Others" style="display:none;">Others</option>
       </select>
 
       <div id="otherSemesterWrap" style="display:none;">
@@ -646,37 +695,13 @@
 
       <div class="sub-cfg-box">
         <label class="lbl" for="selEntryMarkingMethod">Attendance Entry Method *</label>
-        <select id="selEntryMarkingMethod" class="sel" onchange="toggleQrConfigWrap()">
+        <select id="selEntryMarkingMethod" class="sel">
           <option value="manual">Manual Entry</option>
           <option value="qr">QR Code</option>
         </select>
 
-        <div id="qrModeSettingsWrap" style="display:none;">
-          <label class="lbl" for="selQrExpirySec">QR Expiry Time (15s to 5m Max) *</label>
-          <select id="selQrExpirySec" class="sel">
-            <option value="15">15s</option>
-            <option value="30">30s</option>
-            <option value="45">45s</option>
-            <option value="60" selected>60s (1m)</option>
-            <option value="120">2m</option>
-            <option value="180">3m</option>
-            <option value="240">4m</option>
-            <option value="300">5m</option>
-          </select>
-        </div>
-
         <label class="lbl" for="rngLockMinutes">Lock Window After First Present (1m to 48h): <span id="lblLockMinutesVal">2880m (48h)</span></label>
         <input type="range" id="rngLockMinutes" min="1" max="2880" value="2880" style="width:100%;margin-bottom:8px;" oninput="onLockMinutesRangeChange()">
-      </div>
-
-      <div class="sub-cfg-box">
-        <label class="lbl">Student Fields, Title Rename, Order & Auto-Hide</label>
-        <div id="studentFieldsEditorList"></div>
-        <div class="range-pair" style="margin-top:6px;">
-          <input type="text" id="inpNewFieldKey" class="inp" placeholder="Field key (e.g. regNo)">
-          <input type="text" id="inpNewFieldLabel" class="inp" placeholder="Title (e.g. Registration No.)">
-          <button type="button" class="small-add-btn" style="margin-top:0;white-space:nowrap;" onclick="addCustomStudentField()">+ Add Field</button>
-        </div>
       </div>
 
       <label class="lbl">Session *</label>
@@ -738,7 +763,6 @@
 
       <div id="threeDotMenu" class="dots-menu-pop">
         <button type="button" class="menu-opt-btn amber" onclick="openCommaPageView()">Quick Entry</button>
-        <button type="button" class="menu-opt-btn purple" onclick="generateQrSessionForActiveEntry()">Generate QR</button>
         <button type="button" class="menu-opt-btn" onclick="openEmailReportPageView('pdf')">Send PDF to Email</button>
         <button type="button" class="menu-opt-btn green" onclick="openEmailReportPageView('sheet')">Send Sheet to Email</button>
         <button type="button" class="menu-opt-btn teal" onclick="sendStudentDetailsToEmail()">Send Student Details to Email</button>
@@ -746,15 +770,7 @@
       </div>
     </div>
 
-    <div id="qrSessionBox" class="card-box" style="display:none;margin-bottom:8px;">
-      <div class="sec-head">QR Attendance Session</div>
-      <div id="qrSessionStatusText" class="action-hint"></div>
-      <div id="qrTokenDisplayBox" style="font-size:12.5px;font-weight:800;color:#0F294A;margin-bottom:8px;"></div>
-      <div class="range-pair">
-        <input type="text" id="studentScanTokenInput" class="inp" placeholder="Student Scan / Token Code">
-        <button type="button" class="small-add-btn" style="margin-top:0;" onclick="submitStudentQrScan()">Scan / Mark P</button>
-      </div>
-    </div>
+    <div id="studentPersonalSummaryCard" class="card-box" style="display:none;margin-bottom:8px;"></div>
 
     <div id="pencilEditBox" class="edit-drawer">
       <div class="drawer-heading-row">
@@ -1061,18 +1077,32 @@
     fab.classList.toggle("show", show);
   }
 
-  async function handleFloatingQrIconClick() {
+  function handleFloatingQrIconClick() {
     const item = getActiveEntry();
     if (!item || item.entryMarkingMethod !== "qr") return;
-    if (store.stack[store.stack.length - 1] !== "view-sheet") {
-      openSheetForDate(store.selectedDate || toIso(new Date()));
-    }
-    if (isStudentUser(store.currentUser)) {
-      document.getElementById("qrSessionBox").style.display = "block";
-      document.getElementById("studentScanTokenInput").focus();
-    } else {
-      await generateQrSessionForActiveEntry();
-    }
+    openQrGeneratorScreen();
+  }
+
+  function openQrGeneratorScreen() {
+    const item = getActiveEntry();
+    if (!item) return;
+    document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
+    renderDirectQrVisual();
+    setView("view-qr-generator", true);
+  }
+
+  function renderDirectQrVisual() {
+    const item = getActiveEntry();
+    const box = document.getElementById("qrDirectVisualBox");
+    if (!item || !box) return;
+    const sec = Math.max(15, Math.min(300, parseInt(document.getElementById("selQrScreenDuration").value, 10) || 60));
+    const dt = store.selectedDate || toIso(new Date());
+    const payload = JSON.stringify({ entryId: item.id, uniqueId: item.uniqueId, date: dt, validSec: sec, issuedAt: Date.now() });
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    box.innerHTML = `
+      <img src="${esc(qrApiUrl)}" alt="QR Code" style="width:220px;height:220px;border:2px solid #0F294A;border-radius:12px;">
+      <div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#0F294A;">${esc(getEntryDisplayTitle(item))} (${esc(dt)}) — ${sec}s</div>
+    `;
   }
 
   function applyActiveSubjectTheme(viewId) {
@@ -1081,7 +1111,7 @@
     const sheetHeader = document.getElementById("sheetColorfulHeader");
 
     const isSubjectScopedView = Boolean(
-      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report")
+      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator")
     );
 
     if (!isSubjectScopedView) {
@@ -1156,19 +1186,29 @@
     return `${brLabel} ${semPart}`.trim();
   }
 
-  function buildAutoClassUniqueId(item) {
-    const cleanColl = String((item && item.collegeCode) || "113").replace(/[^A-Za-z0-9]/g, "") || "113";
-    const sessDigits = String((item && item.sessionText) || "").replace(/\D/g, "");
-    const sessCode = sessDigits.length >= 4
-      ? `${sessDigits.slice(2, 4)}${sessDigits.slice(-2)}`
-      : "2528";
-    const srcStr = `${cleanColl}|${String((item && item.branch) || "")}|${String((item && item.semester) || "")}|${sessCode}`;
-    let hashVal = 0;
-    for (let i = 0; i < srcStr.length; i++) {
-      hashVal = (hashVal * 31 + srcStr.charCodeAt(i)) % 9000;
-    }
-    const midDigits = String(1000 + hashVal);
-    return `${cleanColl}${midDigits}${sessCode}`;
+  function buildNextUniqueIdForScope(scope, parts, userId) {
+    const existingIds = new Set(
+      store.entries
+        .concat(store.deletedEntries)
+        .filter(x => x && x.uniqueId)
+        .map(x => String(x.uniqueId).trim())
+    );
+    const uidPrefix = String(userId || "").replace(/\D/g, "").slice(-2) || "1";
+    let seq = 1;
+    let candidate = "";
+    do {
+      if (scope === "subject") {
+        candidate = `${parts.cleanColl}${parts.cleanSub}${parts.sessionCode}${parts.typeDigit}${uidPrefix}${seq}`;
+      } else if (scope === "class") {
+        const rnd = String(Math.floor(1000 + Math.random() * 90000));
+        candidate = `${parts.cleanColl}${rnd}${parts.sessionCode}${uidPrefix}${seq}`;
+      } else {
+        const rnd = String(Math.floor(1000 + Math.random() * 90000));
+        candidate = `${parts.cleanColl}${rnd}${parts.academicCode}${seq}`;
+      }
+      seq++;
+    } while (existingIds.has(candidate));
+    return candidate;
   }
 
   function getEntryDisplayTitle(item) {
@@ -1176,6 +1216,15 @@
     if (scope === "class") return formatBranchEnggSemLabel(item);
     if (scope === "others") return String((item && (item.othersTitle || item.subjectName || item.title)) || "Others").trim() || "Others";
     return String((item && (item.subjectName || item.title)) || "Subject").trim() || "Subject";
+  }
+
+  function stripCrTagFromName(nameVal) {
+    return String(nameVal || "").replace(/\(\s*CR\s*\)/gi, "").replace(/\bCR\b/g, "").replace(/\s{2,}/g, " ").trim();
+  }
+
+  function isCrStudent(st) {
+    if (!st) return false;
+    return /\(\s*CR\s*\)/i.test(String(st.name || "")) || String(st.role || "").trim().toUpperCase() === "CR";
   }
 
   function normalizeStudentFieldsConfig(item) {
@@ -1203,11 +1252,13 @@
 
   function getStudentFieldValue(st, key) {
     if (!st || !key) return "";
-    if (Object.prototype.hasOwnProperty.call(st, key)) return String(st[key] || "");
-    if (st.extraFields && typeof st.extraFields === "object" && Object.prototype.hasOwnProperty.call(st.extraFields, key)) {
-      return String(st.extraFields[key] || "");
+    let val = "";
+    if (Object.prototype.hasOwnProperty.call(st, key)) val = String(st[key] || "");
+    else if (st.extraFields && typeof st.extraFields === "object" && Object.prototype.hasOwnProperty.call(st.extraFields, key)) {
+      val = String(st.extraFields[key] || "");
     }
-    return "";
+    if (key === "name") return stripCrTagFromName(val);
+    return val;
   }
 
   function setStudentFieldValue(st, key, val) {
@@ -1229,51 +1280,165 @@
     });
   }
 
-  let draftStudentFields = DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
+  let mgrStudentFields = DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
 
-  function renderStudentFieldsEditor() {
-    const wrap = document.getElementById("studentFieldsEditorList");
+  function openStudentFieldsManagerView() {
+    const sel = document.getElementById("selTargetEntryForFields");
+    const activeEntries = store.entries.filter(x => !x.inTrash);
+    if (!activeEntries.length) return;
+    const curActive = getActiveEntry();
+    sel.innerHTML = activeEntries.map(x => `<option value="${esc(x.id)}" ${curActive && curActive.id === x.id ? 'selected' : ''}>${esc(getEntryDisplayTitle(x))}</option>`).join("");
+    loadStudentFieldsForSelectedEntry();
+    setView("view-student-fields", true);
+  }
+
+  function loadStudentFieldsForSelectedEntry() {
+    const id = document.getElementById("selTargetEntryForFields").value;
+    const item = store.entries.find(x => x.id === id);
+    mgrStudentFields = normalizeStudentFieldsConfig(item || {}).map(x => Object.assign({}, x));
+    renderMgrStudentFieldsList();
+  }
+
+  function renderMgrStudentFieldsList() {
+    const wrap = document.getElementById("studentFieldsManagerList");
     if (!wrap) return;
-    wrap.innerHTML = draftStudentFields.map((f, idx) => `
+    wrap.innerHTML = mgrStudentFields.map((f, idx) => `
       <div class="cfg-row-item">
-        <input type="text" class="inp" style="flex:1.6;" value="${esc(f.label)}" placeholder="Field Title" oninput="draftStudentFields[${idx}].label=this.value">
-        <button type="button" class="small-move-btn" onclick="moveStudentField(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="small-move-btn" onclick="moveStudentField(${idx}, 1)" ${idx === draftStudentFields.length - 1 ? 'disabled' : ''}>↓</button>
-        ${!f.builtin ? `<button type="button" class="small-rm-btn" onclick="removeStudentField(${idx})">×</button>` : ``}
+        <input type="text" class="inp" style="flex:1.6;" value="${esc(f.label)}" placeholder="Field Title" oninput="mgrStudentFields[${idx}].label=this.value">
+        <button type="button" class="small-move-btn" onclick="moveMgrField(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="small-move-btn" onclick="moveMgrField(${idx}, 1)" ${idx === mgrStudentFields.length - 1 ? 'disabled' : ''}>↓</button>
+        ${!f.builtin ? `<button type="button" class="small-rm-btn" onclick="removeMgrField(${idx})">×</button>` : ``}
       </div>
     `).join("");
   }
 
-  function moveStudentField(idx, delta) {
-    const target = idx + delta;
-    if (target < 0 || target >= draftStudentFields.length) return;
-    const tmp = draftStudentFields[idx];
-    draftStudentFields[idx] = draftStudentFields[target];
-    draftStudentFields[target] = tmp;
-    renderStudentFieldsEditor();
+  function moveMgrField(idx, delta) {
+    const t = idx + delta;
+    if (t < 0 || t >= mgrStudentFields.length) return;
+    const tmp = mgrStudentFields[idx];
+    mgrStudentFields[idx] = mgrStudentFields[t];
+    mgrStudentFields[t] = tmp;
+    renderMgrStudentFieldsList();
   }
 
-  function removeStudentField(idx) {
-    if (!draftStudentFields[idx] || draftStudentFields[idx].builtin) return;
-    draftStudentFields.splice(idx, 1);
-    renderStudentFieldsEditor();
+  function removeMgrField(idx) {
+    if (!mgrStudentFields[idx] || mgrStudentFields[idx].builtin) return;
+    mgrStudentFields.splice(idx, 1);
+    renderMgrStudentFieldsList();
   }
 
-  function addCustomStudentField() {
-    const keyInp = document.getElementById("inpNewFieldKey");
-    const lblInp = document.getElementById("inpNewFieldLabel");
-    const label = String(lblInp.value || "").trim();
-    let key = String(keyInp.value || "").trim().replace(/[^A-Za-z0-9_]/g, "");
+  function addMgrStudentField() {
+    const kEl = document.getElementById("inpMgrFieldKey");
+    const lEl = document.getElementById("inpMgrFieldLabel");
+    const label = String(lEl.value || "").trim();
+    let key = String(kEl.value || "").trim().replace(/[^A-Za-z0-9_]/g, "");
     if (!key && label) key = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
     if (!key || !label) return;
-    if (draftStudentFields.some(x => x.key === key)) {
-      draftStudentFields = draftStudentFields.map(x => x.key === key ? Object.assign({}, x, { label }) : x);
+    if (mgrStudentFields.some(x => x.key === key)) {
+      mgrStudentFields = mgrStudentFields.map(x => x.key === key ? Object.assign({}, x, { label }) : x);
     } else {
-      draftStudentFields.push({ key, label, builtin: false });
+      mgrStudentFields.push({ key, label, builtin: false });
     }
-    keyInp.value = "";
-    lblInp.value = "";
-    renderStudentFieldsEditor();
+    kEl.value = "";
+    lEl.value = "";
+    renderMgrStudentFieldsList();
+  }
+
+  async function saveMgrStudentFields() {
+    const id = document.getElementById("selTargetEntryForFields").value;
+    const item = store.entries.find(x => x.id === id);
+    if (!item) return;
+    item.studentFields = normalizeStudentFieldsConfig({ studentFields: mgrStudentFields });
+    item._changeSeq = (item._changeSeq || 0) + 1;
+    if (store.activeEntryId === item.id) renderGoogleSheet();
+    await syncEntrySilent(item);
+    goBackView();
+  }
+
+  function openStudentJoinView() {
+    document.getElementById("inpStudentTargetUserId").value = "";
+    document.getElementById("studentJoinMsg").innerText = "";
+    document.getElementById("studentJoinFormFieldsWrap").innerHTML = "";
+    document.getElementById("btnSaveStudentSelfJoin").style.display = "none";
+    setView("view-student-join", true);
+  }
+
+  function verifyStudentTargetUserId() {
+    const targetUid = String(document.getElementById("inpStudentTargetUserId").value || "").trim().toLowerCase();
+    const msg = document.getElementById("studentJoinMsg");
+    const wrap = document.getElementById("studentJoinFormFieldsWrap");
+    const saveBtn = document.getElementById("btnSaveStudentSelfJoin");
+    const item = store.entries.find(x => !x.inTrash && String(x.uniqueId || "").trim().toLowerCase() === targetUid);
+    if (!item) {
+      msg.style.color = "#DC4545";
+      msg.innerText = "No attendance found for this User ID.";
+      wrap.innerHTML = "";
+      saveBtn.style.display = "none";
+      return;
+    }
+    store.studentTargetEntryId = item.id;
+    msg.style.color = "#15803D";
+    msg.innerText = `Verified: ${getEntryDisplayTitle(item)}`;
+    const fields = normalizeStudentFieldsConfig(item);
+    const existingSt = (item.students || []).find(st =>
+      (store.currentUser && st.email && String(st.email).trim().toLowerCase() === String(store.currentUser.email || "").trim().toLowerCase()) ||
+      (store.currentUser && st.mobile && String(st.mobile).trim() === String(store.currentUser.mobile || "").trim())
+    );
+    wrap.innerHTML = fields.map(f => {
+      const preVal = existingSt
+        ? getStudentFieldValue(existingSt, f.key)
+        : (f.key === "name" ? (store.currentUser && store.currentUser.name ? `${store.currentUser.name} (CR)` : "")
+          : (f.key === "email" ? (store.currentUser && store.currentUser.email || "")
+          : (f.key === "mobile" ? (store.currentUser && store.currentUser.mobile || "") : "")));
+      return `
+        <label class="lbl" for="joinField_${esc(f.key)}">${esc(f.label)} *</label>
+        <input type="text" id="joinField_${esc(f.key)}" class="inp" value="${esc(preVal)}" placeholder="Enter ${esc(f.label)}">
+      `;
+    }).join("");
+    saveBtn.style.display = "block";
+  }
+
+  async function saveStudentSelfAttendanceJoin() {
+    const item = store.entries.find(x => x.id === store.studentTargetEntryId);
+    if (!item) return;
+    const fields = normalizeStudentFieldsConfig(item);
+    const entryMap = {};
+    fields.forEach(f => {
+      const el = document.getElementById(`joinField_${f.key}`);
+      entryMap[f.key] = el ? el.value.trim() : "";
+    });
+    const rawName = entryMap.name || (store.currentUser && store.currentUser.name) || "";
+    const detectedCr = /\(\s*CR\s*\)/i.test(rawName);
+    const cleanName = stripCrTagFromName(rawName);
+    const rollVal = entryMap.rollNo || String((item.students && item.students.length) + 1 || 1);
+
+    item.students = Array.isArray(item.students) ? item.students : [];
+    let foundIdx = item.students.findIndex(st =>
+      String(st.rollNo || "").trim() === rollVal ||
+      (entryMap.email && String(st.email || "").trim().toLowerCase() === entryMap.email.toLowerCase())
+    );
+    const stObj = foundIdx >= 0 ? Object.assign({}, item.students[foundIdx]) : {
+      rollNo: rollVal, name: "", mobile: "", email: "", extraFields: {}, performance: "Excellent", manualMarks: ""
+    };
+    stObj.rollNo = rollVal;
+    stObj.name = cleanName;
+    stObj.mobile = entryMap.mobile || "";
+    stObj.email = entryMap.email || "";
+    stObj.extraFields = Object.assign({}, stObj.extraFields || {});
+    fields.forEach(f => {
+      if (!["rollNo", "name", "mobile", "email"].includes(f.key)) {
+        stObj.extraFields[f.key] = entryMap[f.key] || "";
+      }
+    });
+    if (detectedCr) stObj.role = "CR";
+
+    if (foundIdx >= 0) item.students[foundIdx] = stObj;
+    else item.students.push(stObj);
+
+    item._changeSeq = (item._changeSeq || 0) + 1;
+    await syncEntrySilent(item);
+    store.activeEntryId = item.id;
+    openEntryCalendar(item.id);
   }
 
   function normalizeMarkingConfigClient(item) {
@@ -1419,11 +1584,14 @@
     document.getElementById("inpSubjectCode").required = isSubject;
     document.getElementById("inpSubjectName").required = isSubject;
     document.getElementById("inpOthersTitle").required = isOthers;
-  }
 
-  function toggleQrConfigWrap() {
-    const isQr = document.getElementById("selEntryMarkingMethod").value === "qr";
-    document.getElementById("qrModeSettingsWrap").style.display = isQr ? "block" : "none";
+    const othersSemOpt = document.getElementById("optSemesterOthers");
+    othersSemOpt.style.display = isOthers ? "block" : "none";
+    if (!isOthers && document.getElementById("selSemester").value === "Others") {
+      document.getElementById("selSemester").value = "1st";
+      document.getElementById("otherSemesterWrap").style.display = "none";
+      document.getElementById("inpOtherSemester").value = "";
+    }
   }
 
   function onLockMinutesRangeChange() {
@@ -1441,9 +1609,12 @@
       if (!cols.length) return;
       const firstLower = (cols[0] || "").toLowerCase();
       if (idx === 0 && (firstLower.includes("roll") || firstLower === "sl")) return;
+      const rawName = cols[1] || "";
+      const isCr = /\(\s*CR\s*\)/i.test(rawName);
       parsed.push({
         rollNo: cols[0] || String(parsed.length + 1),
-        name: cols[1] || "",
+        name: stripCrTagFromName(rawName),
+        role: isCr ? "CR" : "",
         mobile: (cols[2] || "").replace(/\D/g, "").slice(0, 10),
         email: cols[3] || "",
         performance: "Excellent",
@@ -1475,7 +1646,8 @@
     const defaultPerf = (cfg.perfLevels && cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent";
     item.students = src.students.map((st, i) => ({
       rollNo: String(st.rollNo || (i + 1)),
-      name: String(st.name || ""),
+      name: stripCrTagFromName(st.name || ""),
+      role: st.role || "",
       mobile: String(st.mobile || ""),
       email: String(st.email || ""),
       extraFields: Object.assign({}, st.extraFields || {}),
@@ -1518,6 +1690,7 @@
     deletedEntries: [],
     activeEntryId: "",
     editingEntryId: "",
+    studentTargetEntryId: "",
     expandedDrawerEntryId: "",
     calYear: 2026,
     calMonth: 11,
@@ -1526,7 +1699,6 @@
     selectedMonthYm: "",
     emailDispatchMode: "pdf",
     pendingDeviceAuth: null,
-    qrSession: null,
     adminDashboardData: null,
     adminSelectedCard: "users"
   };
@@ -1741,8 +1913,12 @@
     const wrap = document.getElementById("drawerSubjectActions");
     const isStudent = isStudentUser(store.currentUser);
     const canAdd = store.currentUser && store.currentUser.canAdd !== false && !isStudent;
+    const hasActiveSheets = store.entries.some(s => !s.inTrash);
+
     document.getElementById("drawerAddBtn").style.display = canAdd ? "block" : "none";
     document.getElementById("drawerTrashBtn").style.display = canAdd ? "block" : "none";
+    document.getElementById("drawerStudentAddBtn").style.display = (store.currentUser && isStudent) ? "block" : "none";
+    document.getElementById("drawerStudentFieldsBtn").style.display = (canAdd && hasActiveSheets) ? "block" : "none";
     document.getElementById("drawerAdminBtn").style.display = isAdminUser(store.currentUser) ? "block" : "none";
 
     const list = store.entries.filter(s => !s.inTrash);
@@ -1799,12 +1975,12 @@
       backEl.style.display = "none";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin"].includes(viewId)) {
+    } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join", "view-student-fields"].includes(viewId)) {
       homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-    } else if (["view-calendar", "view-comma-mark", "view-email-report"].includes(viewId)) {
+    } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-qr-generator"].includes(viewId)) {
       homeEl.style.display = "none";
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = entry ? getEntryDisplayTitle(entry) : "Attendance";
@@ -2012,11 +2188,17 @@
         themeIdx: typeof x.themeIdx === "number" ? x.themeIdx : i,
         markingConfig: cfg,
         records: seeded,
-        students: (x.students || []).map(st => Object.assign({}, st, {
-          extraFields: Object.assign({}, st.extraFields || {}),
-          performance: String(st.performance || defaultPerf).trim() || defaultPerf,
-          manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
-        }))
+        students: (x.students || []).map(st => {
+          const rawN = String(st.name || "");
+          const isCr = /\(\s*CR\s*\)/i.test(rawN) || String(st.role || "").trim().toUpperCase() === "CR";
+          return Object.assign({}, st, {
+            name: stripCrTagFromName(rawN),
+            role: isCr ? "CR" : "",
+            extraFields: Object.assign({}, st.extraFields || {}),
+            performance: String(st.performance || defaultPerf).trim() || defaultPerf,
+            manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
+          });
+        })
       });
     });
   }
@@ -2031,14 +2213,6 @@
     store.entries = allHydrated.filter(x => !x.inTrash);
     store.deletedEntries = allHydrated.filter(x => Boolean(x.inTrash));
 
-    const canAdd = user && user.canAdd !== false && !isStudentUser(user);
-    if (!canAdd && store.entries.length === 1) {
-      store.stack = ["view-subjects"];
-      renderEntriesList();
-      setView("view-subjects", false);
-      openEntryCalendar(store.entries[0].id);
-      return;
-    }
     store.stack = ["view-subjects"];
     renderEntriesList();
     setView("view-subjects", false);
@@ -2047,8 +2221,8 @@
   function logoutUser() {
     saveUserToLocalStorage(null);
     store.currentUser = null; store.entries = []; store.deletedEntries = [];
-    store.activeEntryId = ""; store.editingEntryId = ""; store.expandedDrawerEntryId = "";
-    store.pendingDeviceAuth = null; store.qrSession = null; store.adminDashboardData = null;
+    store.activeEntryId = ""; store.editingEntryId = ""; store.studentTargetEntryId = ""; store.expandedDrawerEntryId = "";
+    store.pendingDeviceAuth = null; store.adminDashboardData = null;
     store.stack = ["view-auth"]; setView("view-auth", false);
   }
 
@@ -2244,10 +2418,14 @@
       document.getElementById("selSemester").value = formattedSem;
       document.getElementById("otherSemesterWrap").style.display = "none";
       document.getElementById("inpOtherSemester").value = "";
-    } else {
+    } else if (scope === "others") {
       document.getElementById("selSemester").value = "Others";
       document.getElementById("otherSemesterWrap").style.display = "block";
       document.getElementById("inpOtherSemester").value = item.semester || "";
+    } else {
+      document.getElementById("selSemester").value = "1st";
+      document.getElementById("otherSemesterWrap").style.display = "none";
+      document.getElementById("inpOtherSemester").value = "";
     }
 
     document.getElementById("inpSubjectCode").value = item.subjectCode || "";
@@ -2268,13 +2446,8 @@
     }
 
     document.getElementById("selEntryMarkingMethod").value = item.entryMarkingMethod === "qr" ? "qr" : "manual";
-    toggleQrConfigWrap();
-    document.getElementById("selQrExpirySec").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
     document.getElementById("rngLockMinutes").value = String(Math.max(1, Math.min(2880, Number(item.lockMinutes || DEFAULT_LOCK_MINUTES) || DEFAULT_LOCK_MINUTES)));
     onLockMinutesRangeChange();
-
-    draftStudentFields = normalizeStudentFieldsConfig(item).map(x => Object.assign({}, x));
-    renderStudentFieldsEditor();
 
     loadMarkingConfigIntoForm(item);
     const sParts = String(item.sessionText || "").split("-").map(x => x.trim());
@@ -2301,12 +2474,8 @@
     document.getElementById("selAttendanceScope").value = "subject";
     toggleAttendanceScopeMode();
     document.getElementById("selEntryMarkingMethod").value = "manual";
-    toggleQrConfigWrap();
-    document.getElementById("selQrExpirySec").value = "60";
     document.getElementById("rngLockMinutes").value = String(DEFAULT_LOCK_MINUTES);
     onLockMinutesRangeChange();
-    draftStudentFields = DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
-    renderStudentFieldsEditor();
     loadMarkingConfigIntoForm({});
     document.getElementById("otherBranchWrap").style.display = "none";
     document.getElementById("otherSemesterWrap").style.display = "none";
@@ -2334,12 +2503,21 @@
     if (!src || !store.currentUser) return;
     const scope = getEntryScope(src);
     const clonedStudents = (src.students || []).map(st => ({
-      rollNo: st.rollNo, name: st.name, mobile: st.mobile, email: st.email,
+      rollNo: st.rollNo, name: stripCrTagFromName(st.name || ""), role: st.role || "",
+      mobile: st.mobile, email: st.email,
       extraFields: Object.assign({}, st.extraFields || {}),
       performance: st.performance || "Excellent", manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
     }));
     const nextTheme = getNextThemeIndexForScope(scope);
-    const newId = `${src.uniqueId}_${Date.now().toString().slice(-4)}`;
+    const cleanColl = String(src.collegeCode || "113").replace(/[^A-Za-z0-9]/g, "");
+    const cleanSub = String(src.subjectCode || "").replace(/[^A-Za-z0-9]/g, "");
+    const sParts = String(src.sessionText || "2025 - 2028").split("-").map(x => x.trim());
+    const sessionCode = `${(sParts[0] || "2025").slice(-2)}${(sParts[1] || "2028").slice(-2)}`;
+    const aParts = String(src.academicSession || "2026 - 2027").split("-").map(x => x.trim());
+    const academicCode = `${(aParts[0] || "2026").slice(-2)}${(aParts[1] || "2027").slice(-2)}`;
+    const typeDigit = src.typeLabel === "Lab" ? "2" : (src.typeLabel === "Theory" ? "1" : "3");
+    const uniqueId = buildNextUniqueIdForScope(scope, { cleanColl, cleanSub, sessionCode, academicCode, typeDigit }, store.currentUser.id);
+    const newId = `${uniqueId}_${Date.now().toString().slice(-4)}`;
     const clonedEntry = {
       id: newId, userId: store.currentUser.id, themeIdx: nextTheme, inTrash: false, createdAtMs: Date.now(),
       attendanceScope: scope, othersTitle: src.othersTitle || "",
@@ -2347,8 +2525,8 @@
       qrExpirySec: src.qrExpirySec || 60,
       lockMinutes: src.lockMinutes || DEFAULT_LOCK_MINUTES,
       studentFields: normalizeStudentFieldsConfig(src),
-      firstPresentMap: Object.assign({}, src.firstPresentMap || {}),
-      uniqueId: src.uniqueId, collegeCode: src.collegeCode, collegeName: src.collegeName,
+      firstPresentMap: {},
+      uniqueId, collegeCode: src.collegeCode, collegeName: src.collegeName,
       branch: src.branch, semester: src.semester, subjectCode: src.subjectCode,
       subjectName: `${src.subjectName} Copy`, typeLabel: src.typeLabel, sessionText: src.sessionText,
       academicSession: src.academicSession, startDate: src.startDate, endDate: src.endDate,
@@ -2461,7 +2639,7 @@
     if (branch === "Others") branch = document.getElementById("inpOtherBranch").value.trim() || "Others";
 
     let semester = document.getElementById("selSemester").value;
-    if (semester === "Others") semester = document.getElementById("inpOtherSemester").value.trim() || "Others";
+    if (isOthers && semester === "Others") semester = document.getElementById("inpOtherSemester").value.trim() || "Others";
     else semester = formatSem(semester);
 
     const othersTitle = isOthers ? (document.getElementById("inpOthersTitle").value.trim() || "Others") : "";
@@ -2483,20 +2661,23 @@
     const aYearStart = document.getElementById("selAcademicStart").value;
     const aYearEnd = document.getElementById("selAcademicEnd").value;
     const academicSession = `${aYearStart} - ${aYearEnd}`;
+    const academicCode = `${aYearStart.slice(-2)}${aYearEnd.slice(-2)}`;
 
     const subjectName = isClass
       ? formatBranchEnggSemLabel({ branch, semester })
       : (isOthers ? othersTitle : rawSubjectName);
     const cleanColl = (collegeCode || "113").replace(/[^A-Za-z0-9]/g, "");
     const cleanSub = subjectCode.replace(/[^A-Za-z0-9]/g, "");
-    const uniqueId = (isClass || isOthers)
-      ? buildAutoClassUniqueId({ collegeCode, branch, semester, sessionText })
-      : `${cleanColl}${cleanSub}${sessionCode}${typeDigit}`;
+
+    const existingItem = store.editingEntryId ? store.entries.find(x => x.id === store.editingEntryId) : null;
+    const uniqueId = existingItem && existingItem.uniqueId
+      ? existingItem.uniqueId
+      : buildNextUniqueIdForScope(attendanceScope, { cleanColl, cleanSub, sessionCode, academicCode, typeDigit }, store.currentUser.id);
 
     const entryMarkingMethod = document.getElementById("selEntryMarkingMethod").value === "qr" ? "qr" : "manual";
-    const qrExpirySec = Math.max(15, Math.min(300, parseInt(document.getElementById("selQrExpirySec").value, 10) || 60));
+    const qrExpirySec = existingItem && existingItem.qrExpirySec ? existingItem.qrExpirySec : 60;
     const lockMinutes = Math.max(1, Math.min(2880, parseInt(document.getElementById("rngLockMinutes").value, 10) || DEFAULT_LOCK_MINUTES));
-    const studentFields = normalizeStudentFieldsConfig({ studentFields: draftStudentFields });
+    const studentFields = existingItem ? normalizeStudentFieldsConfig(existingItem) : DEFAULT_STUDENT_FIELDS.map(x => Object.assign({}, x));
 
     const markingConfig = (isClass || isOthers)
       ? normalizeMarkingConfigClient({ attendanceScope, enableMarks: false })
@@ -2514,22 +2695,22 @@
     const startDate = document.getElementById("inpStartDate").value;
     const endDate = document.getElementById("inpEndDate").value;
 
-    const existingItem = store.editingEntryId ? store.entries.find(x => x.id === store.editingEntryId) : null;
     const defaultPerf = (markingConfig.perfLevels && markingConfig.perfLevels[0] && markingConfig.perfLevels[0].name) || "Excellent";
 
     let students = [];
     if (existingItem && Array.isArray(existingItem.students)) {
       students = existingItem.students.slice(0, studentCount).map(st => Object.assign({}, st, {
+        name: stripCrTagFromName(st.name || ""),
         extraFields: Object.assign({}, st.extraFields || {}),
         performance: st.performance || defaultPerf,
         manualMarks: st.manualMarks !== undefined ? st.manualMarks : ""
       }));
       for (let i = students.length + 1; i <= studentCount; i++) {
-        students.push({ rollNo: String(i), name: "", mobile: "", email: "", extraFields: {}, performance: defaultPerf, manualMarks: "" });
+        students.push({ rollNo: String(i), name: "", role: "", mobile: "", email: "", extraFields: {}, performance: defaultPerf, manualMarks: "" });
       }
     } else {
       for (let i = 1; i <= studentCount; i++) {
-        students.push({ rollNo: String(i), name: "", mobile: "", email: "", extraFields: {}, performance: defaultPerf, manualMarks: "" });
+        students.push({ rollNo: String(i), name: "", role: "", mobile: "", email: "", extraFields: {}, performance: defaultPerf, manualMarks: "" });
       }
     }
 
@@ -2771,6 +2952,10 @@
       const el = document.getElementById(`dynField_${f.key}`);
       if (!el) return;
       let v = el.value.trim();
+      if (f.key === "name") {
+        if (/\(\s*CR\s*\)/i.test(v)) item.students[idx].role = "CR";
+        v = stripCrTagFromName(v);
+      }
       if (f.key === "rollNo" && !v) v = String(idx + 1);
       setStudentFieldValue(item.students[idx], f.key, v);
     });
@@ -2784,6 +2969,7 @@
     const idx = Math.max(0, parseInt(document.getElementById("penSerialSelect").value, 10) || 0);
     if (!item.students[idx]) return;
     const oldRoll = item.students[idx].rollNo;
+    item.students[idx].role = "";
     const fields = normalizeStudentFieldsConfig(item);
     fields.forEach(f => setStudentFieldValue(item.students[idx], f.key, f.key === "rollNo" ? String(idx + 1) : ""));
     Object.keys(item.records || {}).forEach(dt => {
@@ -2795,90 +2981,6 @@
   }
 
   function toggleThreeDotMenu() { document.getElementById("threeDotMenu").classList.toggle("open"); }
-
-  async function generateQrSessionForActiveEntry() {
-    document.getElementById("threeDotMenu").classList.remove("open");
-    const item = getActiveEntry();
-    const box = document.getElementById("qrSessionBox");
-    const statusEl = document.getElementById("qrSessionStatusText");
-    const tokenEl = document.getElementById("qrTokenDisplayBox");
-    if (!item) return;
-
-    box.style.display = "block";
-    if (item.entryMarkingMethod !== "qr") {
-      statusEl.style.color = "#DC4545";
-      statusEl.innerText = "Switch Attendance Entry Method to QR Code in sheet settings to generate QR.";
-      tokenEl.innerText = "";
-      return;
-    }
-
-    const todayIso = toIso(new Date());
-    const targetDate = store.selectedDate || todayIso;
-    const now = Date.now();
-    const expSec = Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60));
-
-    if (!store.qrSession || store.qrSession.entryId !== item.id || store.qrSession.date !== targetDate) {
-      store.qrSession = {
-        entryId: item.id,
-        date: targetDate,
-        windowStartMs: now,
-        windowEndMs: now + 10 * 60 * 1000,
-        token: "",
-        expiresAtMs: 0
-      };
-    }
-
-    if (now > store.qrSession.windowEndMs) {
-      statusEl.style.color = "#DC4545";
-      statusEl.innerText = "10-minute QR session window ended. Attendance is now locked for this date.";
-      tokenEl.innerText = "";
-      return;
-    }
-
-    const newToken = `${item.uniqueId}_${targetDate}_${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-    store.qrSession.token = newToken;
-    store.qrSession.expiresAtMs = now + expSec * 1000;
-
-    statusEl.style.color = "#15803D";
-    statusEl.innerText = `QR Active (${expSec}s expiry; 10m window active).`;
-    tokenEl.innerText = `QR Token: ${newToken} | Expires: ${new Date(store.qrSession.expiresAtMs).toLocaleTimeString()}`;
-  }
-
-  async function submitStudentQrScan() {
-    const item = getActiveEntry();
-    const statusEl = document.getElementById("qrSessionStatusText");
-    const rawToken = String(document.getElementById("studentScanTokenInput").value || "").trim();
-    if (!item || !store.qrSession) return;
-
-    const now = Date.now();
-    if (now > store.qrSession.windowEndMs) {
-      statusEl.style.color = "#DC4545";
-      statusEl.innerText = "10-minute QR window expired. Locked.";
-      return;
-    }
-    if (now > store.qrSession.expiresAtMs || !rawToken || rawToken !== store.qrSession.token) {
-      statusEl.style.color = "#DC4545";
-      statusEl.innerText = "Invalid or expired QR token.";
-      return;
-    }
-
-    const dt = store.qrSession.date;
-    const matchedStudent = (item.students || []).find(st =>
-      (store.currentUser && st.email && String(st.email).trim().toLowerCase() === String(store.currentUser.email).trim().toLowerCase()) ||
-      (store.currentUser && st.mobile && String(st.mobile).trim() === String(store.currentUser.mobile).trim())
-    ) || (item.students && item.students[0]);
-
-    if (!matchedStudent) return;
-    item.records = item.records || {};
-    if (!item.records[dt] || getSpecialDay(item.records[dt])) item.records[dt] = {};
-    recordFirstPresentIfNeeded(item, dt);
-    setStudentMarkEntry(item.records[dt], matchedStudent.rollNo, "P", "qr");
-    item._changeSeq = (item._changeSeq || 0) + 1;
-    statusEl.style.color = "#1E3A8A";
-    statusEl.innerText = `Marked Present (QR) for Roll No: ${matchedStudent.rollNo}.`;
-    renderGoogleSheet();
-    await syncEntrySilent(item);
-  }
 
   async function sendStudentDetailsToEmail() {
     document.getElementById("threeDotMenu").classList.remove("open");
@@ -2977,9 +3079,14 @@
       const presentSet = new Set(raw.split(",").map(x => x.trim()).filter(Boolean));
       if (!item.records[dt] || getSpecialDay(item.records[dt])) item.records[dt] = {};
       let anyMarkedPresent = false;
+      const isQrMode = item.entryMarkingMethod === "qr";
       item.students.forEach(st => {
         const stRoll = String(st.rollNo).trim();
         const isP = isAllPresent || presentSet.has(stRoll);
+        if (isQrMode && !isCrStudent(st)) {
+          setStudentMarkEntry(item.records[dt], st.rollNo, getMarkStatus(item.records[dt], st.rollNo), getMarkSource(item.records[dt], st.rollNo));
+          return;
+        }
         if (isP) anyMarkedPresent = true;
         setStudentMarkEntry(item.records[dt], st.rollNo, isP ? "P" : "A", "manual");
       });
@@ -3108,7 +3215,7 @@
       const is100 = !isSingleDay && tot > 0 && a === 0 && p === tot;
       const perf = st.performance || ((cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent");
       const marks = computeMarks(pct, perf, item, st.manualMarks);
-      const rowBg = is100 ? "background:#FEF08A;color:#0F294A;font-weight:900;" : "background:#ffffff;color:#0F294A;";
+      const rowBg = is100 ? "background:#FFFF00;color:#0F294A;font-weight:900;" : "background:#ffffff;color:#0F294A;";
 
       const fieldCells = visFields.map(f => {
         const align = f.key === "name" || f.key === "email" ? "left" : "center";
@@ -3238,6 +3345,8 @@
     if (isStudentUser(store.currentUser)) return;
     const item = getActiveEntry();
     if (!item || isDateDisabledForMarking(iso, item)) return;
+    const stObj = (item.students || []).find(s => String(s.rollNo) === String(rollNo));
+    if (item.entryMarkingMethod === "qr" && !isCrStudent(stObj)) return;
     if (!item.records[iso] || getSpecialDay(item.records[iso])) item.records[iso] = {};
     const curStatus = getMarkStatus(item.records[iso], rollNo);
     const nextStatus = curStatus === "P" ? "A" : "P";
@@ -3266,6 +3375,21 @@
     renderGoogleSheet(); await syncEntrySilent(item);
   }
 
+  function findLoggedInStudentRecord(item) {
+    if (!item || !Array.isArray(item.students) || !store.currentUser) return null;
+    const uEmail = String(store.currentUser.email || "").trim().toLowerCase();
+    const uMobile = String(store.currentUser.mobile || "").trim();
+    const uName = stripCrTagFromName(store.currentUser.name || "").toLowerCase();
+    return item.students.find(st => {
+      const sEmail = String(st.email || "").trim().toLowerCase();
+      const sMobile = String(st.mobile || "").trim();
+      const sName = stripCrTagFromName(st.name || "").toLowerCase();
+      return (uEmail && sEmail && uEmail === sEmail) ||
+             (uMobile && sMobile && uMobile === sMobile) ||
+             (uName && sName && uName === sName);
+    }) || null;
+  }
+
   function renderGoogleSheet() {
     const item = getActiveEntry();
     if (!item) return;
@@ -3276,6 +3400,7 @@
     const cfg = normalizeMarkingConfigClient(item);
     const isStudent = isStudentUser(store.currentUser);
     const visFields = getVisibleStudentFields(item);
+    const summaryBox = document.getElementById("studentPersonalSummaryCard");
 
     document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-flex";
     document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-flex";
@@ -3291,20 +3416,45 @@
     const todayIso = toIso(new Date());
     const activeDayIso = store.selectedDate || (dates.includes(todayIso) ? todayIso : (dates[0] || todayIso));
 
+    if (isStudent) {
+      const me = findLoggedInStudentRecord(item);
+      let pCnt = 0, aCnt = 0;
+      conductedDates.forEach(iso => {
+        const recMap = item.records && item.records[iso];
+        if (me && recMap && getMarkStatus(recMap, me.rollNo) === "P") pCnt++;
+        else aCnt++;
+      });
+      const condTot = conductedDates.length;
+      const pctVal = condTot > 0 ? ((pCnt / condTot) * 100).toFixed(1) : "0.0";
+      summaryBox.style.display = "block";
+      summaryBox.innerHTML = `
+        <div style="font-size:13.5px;font-weight:900;color:#0F294A;margin-bottom:4px;">${esc(me ? getStudentFieldValue(me, "name") : (store.currentUser.name || "Student"))}</div>
+        <div style="font-size:12px;color:#334155;">Roll No: ${esc(me ? me.rollNo : "-")} | Mobile: ${esc(me ? me.mobile : (store.currentUser.mobile || "-"))} | Email: ${esc(me ? me.email : (store.currentUser.email || "-"))}</div>
+        <div style="font-size:12px;font-weight:800;color:#1E40AF;margin-top:4px;">Conducted: ${condTot} | Present: ${pCnt} | Absent: ${aCnt} | Percentage: ${pctVal}%</div>
+      `;
+    } else {
+      summaryBox.style.display = "none";
+      summaryBox.innerHTML = "";
+    }
+
     const dateColsHead = dates.map(iso => {
       const dObj = fromIso(iso);
       const isAct = iso === activeDayIso;
       return `<th data-active-day="${isAct ? '1' : ''}" style="${isAct ? 'background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);color:#ffffff;' : `background:${th.solid};`}">${DOW_SHORT[dObj.getDay()]}<br>${dObj.getDate()} ${MON_SHORT[dObj.getMonth()]}</th>`;
     }).join("");
 
+    const visibleStudents = isStudent
+      ? (findLoggedInStudentRecord(item) ? [findLoggedInStudentRecord(item)] : [])
+      : item.students;
+
     const specialDayCols = {};
     dates.forEach(iso => { const sp = getSpecialDay(item.records && item.records[iso]); if (sp) specialDayCols[iso] = formatSpecialLabel(sp); });
 
-    const rowCount = item.students.length;
+    const rowCount = Math.max(1, visibleStudents.length);
     const showPerfCol = !isSpecialScope && !isStudent && cfg.enableMarks && cfg.mode === "both";
     const showMarksCol = !isSpecialScope && !isStudent && cfg.enableMarks;
 
-    const bodyRows = item.students.map((st, idx) => {
+    const bodyRows = visibleStudents.map((st, idx) => {
       let presentDays = 0, absentDays = 0;
       conductedDates.forEach(iso => { const recMap = item.records && item.records[iso]; if (recMap && getMarkStatus(recMap, st.rollNo) === "P") presentDays++; else absentDays++; });
 
@@ -3321,14 +3471,13 @@
         }
         const recMap = item.records && item.records[iso];
         const statusVal = getMarkStatus(recMap, st.rollNo);
-        const sourceVal = getMarkSource(recMap, st.rollNo);
-        const btnCls = statusVal === "P" ? (sourceVal === "qr" ? "pa-p-qr" : "pa-p-manual") : "pa-a";
-        return `<td><button type="button" class="pa-btn ${btnCls}" onclick="toggleCellMark('${iso}', '${esc(st.rollNo)}')">${statusVal}</button></td>`;
+        const btnCls = statusVal === "P" ? "pa-p" : "pa-a";
+        const clickAttr = isStudent ? "" : `onclick="toggleCellMark('${iso}', '${esc(st.rollNo)}')"`;
+        return `<td><button type="button" class="pa-btn ${btnCls}" ${clickAttr}>${statusVal}</button></td>`;
       }).join("");
 
       const conducted = conductedDates.length;
       const pct = conducted > 0 ? (presentDays / conducted) * 100 : 0;
-      const is100Percent = conducted > 0 && absentDays === 0 && presentDays === conducted;
       const perf = st.performance || ((cfg.perfLevels[0] && cfg.perfLevels[0].name) || "Excellent");
       const marks = computeMarks(pct, perf, item, st.manualMarks);
 
@@ -3340,19 +3489,32 @@
             : `<td><strong>${esc(marks)}</strong></td>`)
         : ``;
 
+      const tailCols = isStudent ? `` : `
+        <td>${conducted}</td>
+        <td>${presentDays}</td>
+        <td>${absentDays}</td>
+        <td>${pct.toFixed(1)}%</td>
+        ${perfTd}
+        ${marksTd}
+      `;
+
       return `
-        <tr class="${is100Percent ? 'full-att-row' : ''}">
+        <tr>
           ${fieldCells}
           ${dayCells}
-          <td>${conducted}</td>
-          <td>${presentDays}</td>
-          <td>${absentDays}</td>
-          <td>${pct.toFixed(1)}%</td>
-          ${perfTd}
-          ${marksTd}
+          ${tailCols}
         </tr>
       `;
     }).join("");
+
+    const headTailCols = isStudent ? `` : `
+      <th style="background:${th.solid};">Total Classes</th>
+      <th style="background:${th.solid};">Present</th>
+      <th style="background:${th.solid};">Absent</th>
+      <th style="background:${th.solid};">%</th>
+      ${showPerfCol ? `<th style="background:${th.solid};">Performance</th>` : ``}
+      ${showMarksCol ? `<th style="background:${th.solid};">Marks (${cfg.totalMarks})</th>` : ``}
+    `;
 
     document.getElementById("googleSheetTable").innerHTML = `
       <thead>
@@ -3362,12 +3524,7 @@
             return `<th ${cls} style="background:${th.solid};">${esc(f.label)}</th>`;
           }).join("")}
           ${dateColsHead}
-          <th style="background:${th.solid};">Total Classes</th>
-          <th style="background:${th.solid};">Present</th>
-          <th style="background:${th.solid};">Absent</th>
-          <th style="background:${th.solid};">%</th>
-          ${showPerfCol ? `<th style="background:${th.solid};">Performance</th>` : ``}
-          ${showMarksCol ? `<th style="background:${th.solid};">Marks (${cfg.totalMarks})</th>` : ``}
+          ${headTailCols}
         </tr>
       </thead>
       <tbody>${bodyRows}</tbody>
