@@ -81,12 +81,11 @@
     padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;
   }
   .drawer-brand-logo {
-    width: 56px; height: 56px; border-radius: 50%;
-    background: #163A8A; color: #FACC15; border: 2px solid #D97706;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 900; margin: 0 auto 6px auto;
+    width: 68px; height: 68px; border-radius: 50%;
+    object-fit: cover; display: block; margin: 0 auto 6px auto;
+    border: 2px solid #163A8A;
   }
-  .drawer-welcome-txt { font-size: 14px; font-weight: 800; color: #0F172A; text-align: center; }
+  .drawer-welcome-txt { font-size: 14.5px; font-weight: 800; color: #0F172A; text-align: center; }
   .drawer-close-large {
     background: transparent; border: none; color: #0F172A;
     font-size: 30px; line-height: 1; font-weight: 400; cursor: pointer; padding: 0 4px;
@@ -350,13 +349,13 @@
     padding: 7px 8px; font-size: 12px; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums;
   }
 
-  .scanner-stage {
-    position: relative; width: 100%; max-width: 340px; margin: 0 auto;
-    border-radius: 12px; overflow: hidden; background: #0F172A;
+  /* Pure Rectangle Camera Frame (no text, no overlay text) */
+  .pure-rect-camera-box {
+    width: 100%; max-width: 360px; margin: 12px auto 0 auto;
+    border: 2px solid #0F172A; border-radius: 0; overflow: hidden; background: #000000;
   }
-  .scanner-frame-overlay {
-    position: absolute; inset: 18%; border: 2px solid #FACC15; border-radius: 10px;
-    box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.35); pointer-events: none;
+  .pure-rect-camera-box video {
+    width: 100%; height: 260px; object-fit: cover; display: block;
   }
 
   /* Bottom-Right Controls Stack */
@@ -366,7 +365,7 @@
   }
   .round-fab-btn {
     width: 48px; height: 48px; border-radius: 50%; border: none;
-    background: #163A8A; color: #ffffff; font-size: 18px; font-weight: 800;
+    background: #163A8A; color: #ffffff;
     display: none; align-items: center; justify-content: center; cursor: pointer;
   }
   .round-fab-btn.show { display: inline-flex; }
@@ -424,7 +423,7 @@
       <div>
         <div class="drawer-top-profile">
           <div style="flex:1;">
-            <div class="drawer-brand-logo">EC</div>
+            <img src="https://raw.githubusercontent.com/engineeringcampus/Diploma-Attendance-/be7ac581464a3f8cb6d69b2ae08a6b4a7e5b5a48/file_000000003b2092118787fb3cadd17f92.png" alt="Logo" class="drawer-brand-logo">
             <div id="drawerWelcomeText" class="drawer-welcome-txt">Welcome User</div>
           </div>
           <button type="button" class="drawer-close-large" onclick="closeTopDrawerMenu()" aria-label="Close menu">×</button>
@@ -584,14 +583,8 @@
     </div>
   </div>
 
-  <!-- 2. SUBJECT LIST / STUDENT SCANNER VIEW -->
+  <!-- 2. SUBJECT LIST VIEW (DIRECT FOR BOTH USER & STUDENT) -->
   <div id="view-subjects" class="view-page">
-    <div id="studentPrimaryScannerBox" class="card-box" style="display:none;">
-      <div class="sec-head">QR Scan</div>
-      <div id="studentMainScannerArea" style="text-align:center;"></div>
-      <div id="studentScanResultMsg" class="action-hint" style="margin-top:8px;"></div>
-    </div>
-
     <div id="entriesListWrap"></div>
   </div>
 
@@ -679,26 +672,23 @@
     </div>
   </div>
 
-  <!-- 2H. QR TIMER & DIRECT QR / CAMERA SCAN SCREEN VIEW -->
+  <!-- 2H. PURE RECTANGLE CAMERA / QR VIEW -->
   <div id="view-qr-generator" class="view-page">
-    <div class="card-box">
-      <div id="qrScreenHeading" class="sec-head">QR Code</div>
-      <div id="qrTeacherDurationWrap">
-        <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
-        <select id="selQrScreenDuration" class="sel">
-          <option value="15">15 Seconds</option>
-          <option value="30">30 Seconds</option>
-          <option value="45">45 Seconds</option>
-          <option value="60" selected>1 Minute</option>
-          <option value="120">2 Minutes</option>
-          <option value="180">3 Minutes</option>
-          <option value="240">4 Minutes</option>
-          <option value="300">5 Minutes</option>
-        </select>
-        <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
-      </div>
-      <div id="qrDirectVisualBox" style="margin-top:14px;text-align:center;"></div>
+    <div id="qrTeacherDurationWrap" class="card-box" style="display:none;">
+      <label class="lbl" for="selQrScreenDuration">Valid Duration *</label>
+      <select id="selQrScreenDuration" class="sel">
+        <option value="15">15 Seconds</option>
+        <option value="30">30 Seconds</option>
+        <option value="45">45 Seconds</option>
+        <option value="60" selected>1 Minute</option>
+        <option value="120">2 Minutes</option>
+        <option value="180">3 Minutes</option>
+        <option value="240">4 Minutes</option>
+        <option value="300">5 Minutes</option>
+      </select>
+      <button type="button" class="btn-wide-green" onclick="renderDirectQrVisual()">Generate</button>
     </div>
+    <div id="qrDirectVisualBox"></div>
   </div>
 
   <!-- 2I. ATTENDANCE GUIDE VIEW -->
@@ -902,7 +892,6 @@
         <div id="sheetUserIdLine" class="gsheet-userid-line">User ID: </div>
       </div>
       <button type="button" id="sheetPencilBtn" class="plain-back-btn" onclick="togglePencilEdit()" aria-label="Edit student">✏️</button>
-      <button type="button" id="sheetDotsBtn" class="plain-dots-btn" onclick="openSheetActionPlate()" aria-label="Sheet actions">⋮</button>
     </div>
 
     <div id="studentPersonalSummaryCard" class="card-box" style="display:none;margin-bottom:8px;"></div>
@@ -1046,9 +1035,18 @@
     </div>
   </div>
 
-  <!-- BOTTOM-RIGHT QR & THREE-STRIP MENU CONTROLS -->
+  <!-- BOTTOM-RIGHT QR SCAN ICON & THREE-STRIP MENU CONTROLS -->
   <div class="bottom-right-controls">
-    <button type="button" id="floatingQrRoundBtn" class="round-fab-btn" onclick="handleQrRoundFabClick()" aria-label="QR">QR</button>
+    <button type="button" id="floatingQrRoundBtn" class="round-fab-btn" onclick="handleQrRoundFabClick()" aria-label="Scan QR">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+        <line x1="14" y1="14" x2="17" y2="14"/>
+        <line x1="21" y1="14" x2="21" y2="18"/>
+        <line x1="14" y1="18" x2="18" y2="21"/>
+      </svg>
+    </button>
     <button type="button" id="floatingThreeStripBtn" class="three-strip-fab-btn" onclick="openCalendarThreeStripPlate()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
@@ -1112,7 +1110,6 @@
   }
 
   async function processScannedQrText(rawText) {
-    const resEl = document.getElementById("studentScanResultMsg");
     if (!rawText || !store.currentUser) return;
     let parsed = null;
     try {
@@ -1129,24 +1126,12 @@
         )
       : null;
 
-    if (!targetEntry) {
-      if (resEl) {
-        resEl.style.color = "#DC4545";
-        resEl.innerText = "QR code could not be matched to a subject.";
-      }
-      return;
-    }
+    if (!targetEntry) return;
 
     const dt = (parsed && parsed.date) ? String(parsed.date) : toIso(new Date());
     if (parsed && parsed.issuedAt && parsed.validSec) {
       const elapsedSec = (Date.now() - Number(parsed.issuedAt)) / 1000;
-      if (elapsedSec > Number(parsed.validSec)) {
-        if (resEl) {
-          resEl.style.color = "#DC4545";
-          resEl.innerText = "QR code expired.";
-        }
-        return;
-      }
+      if (elapsedSec > Number(parsed.validSec)) return;
     }
 
     let stObj = findStudentByLoginEmail(targetEntry);
@@ -1171,34 +1156,20 @@
     recordFirstPresentIfNeeded(targetEntry, dt);
     setStudentMarkEntry(targetEntry.records[dt], stObj.rollNo, "P", "qr");
     targetEntry._changeSeq = (targetEntry._changeSeq || 0) + 1;
-
-    if (resEl) {
-      resEl.style.color = "#15803D";
-      resEl.innerText = `Present marked (P) for ${getEntryDisplayTitle(targetEntry)} (${dt}).`;
-    }
     await syncEntrySilent(targetEntry);
   }
 
-  async function mountScannerIntoContainer(containerId, statusId) {
+  async function mountPureRectangleScanner(containerId) {
     stopStudentQrCamera();
     const box = document.getElementById(containerId);
     if (!box) return;
     box.innerHTML = `
-      <div class="scanner-stage">
-        <video id="qrCameraVideo" autoplay playsinline muted style="width:100%;display:block;border-radius:12px;"></video>
-        <div class="scanner-frame-overlay"></div>
+      <div class="pure-rect-camera-box">
+        <video id="qrCameraVideo" autoplay playsinline muted></video>
       </div>
-      <div id="${esc(statusId)}" style="margin-top:8px;font-size:12px;font-weight:700;color:#0F172A;"></div>
     `;
 
-    const statusEl = document.getElementById(statusId);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (statusEl) {
-        statusEl.style.color = "#DC4545";
-        statusEl.innerText = "Camera is not supported on this browser.";
-      }
-      return;
-    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -1225,16 +1196,7 @@
           } catch (e) {}
         }
       }
-      if (statusEl) {
-        statusEl.style.color = "#0F172A";
-        statusEl.innerText = "Point camera at subject QR code.";
-      }
-    } catch (err) {
-      if (statusEl) {
-        statusEl.style.color = "#DC4545";
-        statusEl.innerText = "Camera permission denied or unavailable.";
-      }
-    }
+    } catch (err) {}
   }
 
   function getOrCreateDeviceId() {
@@ -1318,7 +1280,6 @@
     return out;
   }
 
-  /* Professional Changeable Subject Palettes */
   const SUBJECT_THEMES = [
     { gradient: "#1D4ED8", borderBottom: "#1E40AF", accentText: "#1D4ED8", solid: "#1D4ED8" },
     { gradient: "#0F766E", borderBottom: "#115E59", accentText: "#0F766E", solid: "#0F766E" },
@@ -1340,7 +1301,6 @@
     { gradient: "#B45309", borderBottom: "#92400E", accentText: "#B45309", solid: "#B45309" }
   ];
 
-  /* Top bar palette from 219786.png */
   const DEFAULT_PORTAL_GRADIENT = "#163A8A";
 
   function syncMetaThemeColor(colorHex) {
@@ -1378,7 +1338,9 @@
     if (!qrFab || !stripFab) return;
 
     const item = getActiveEntry();
-    const showQr = Boolean(item && item.entryMarkingMethod === "qr" && (viewId === "view-calendar" || viewId === "view-subjects"));
+    const isStudent = isStudentUser(store.currentUser);
+    const showQr = (isStudent && viewId === "view-subjects") ||
+                   Boolean(item && item.entryMarkingMethod === "qr" && viewId === "view-calendar");
     const showThreeStrip = viewId === "view-calendar";
 
     qrFab.classList.toggle("show", showQr);
@@ -1386,57 +1348,47 @@
   }
 
   async function handleQrRoundFabClick() {
-    const item = getActiveEntry();
     if (isStudentUser(store.currentUser)) {
-      document.getElementById("studentPrimaryScannerBox").style.display = "block";
-      setView("view-subjects", false);
-      await mountScannerIntoContainer("studentMainScannerArea", "studentMainScanStatus");
+      await openStudentScanView();
       return;
     }
-    if (item && item.entryMarkingMethod === "qr") {
-      openQrGeneratorScreen();
-    }
+    openQrGeneratorScreen();
   }
 
   function openCalendarThreeStripPlate() {
     const item = getActiveEntry();
     if (!item) return;
     const wrap = document.getElementById("plateDynamicStripsWrap");
-    wrap.innerHTML = `
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openCommaPageView();">Quick Entry</button>
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">Send PDF to Email</button>
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">Send Sheet to Email</button>
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">Send Student Details to Email</button>
-      <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
-    `;
-    document.getElementById("threeDotPlateBackdrop").classList.add("open");
-  }
-
-  function openSheetActionPlate() {
-    const item = getActiveEntry();
-    if (!item) return;
-    const wrap = document.getElementById("plateDynamicStripsWrap");
-    wrap.innerHTML = `
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEditEntryView('${esc(item.id)}');">Edit</button>
-      <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();copyEntryIndependent('${esc(item.id)}');">Duplicate</button>
-      <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();askDeleteEntry('${esc(item.id)}');">Delete</button>
-    `;
+    if (isStudentUser(store.currentUser)) {
+      wrap.innerHTML = `
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openStudentJoinView();">Add Your Attendance</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openAccountView();">My Profile</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openHelpGuideView();">Attendance Guide</button>
+        <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
+      `;
+    } else {
+      wrap.innerHTML = `
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openCommaPageView();">Quick Entry</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openStudentFieldsManagerView();">Student Fields Settings</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('pdf');">Send PDF to Email</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();openEmailReportPageView('sheet');">Send Sheet to Email</button>
+        <button type="button" class="plate-wide-strip" onclick="closeThreeDotMenu();sendStudentDetailsToEmail();">Send Student Details to Email</button>
+        <button type="button" class="plate-wide-strip danger" onclick="closeThreeDotMenu();logoutUser();">Logout</button>
+      `;
+    }
     document.getElementById("threeDotPlateBackdrop").classList.add("open");
   }
 
   async function openStudentScanView() {
-    document.getElementById("qrScreenHeading").innerText = "QR Scan";
     document.getElementById("qrTeacherDurationWrap").style.display = "none";
     setView("view-qr-generator", true);
-    await mountScannerIntoContainer("qrDirectVisualBox", "qrCameraStatus");
+    await mountPureRectangleScanner("qrDirectVisualBox");
   }
 
   function openQrGeneratorScreen() {
     stopStudentQrCamera();
     const item = getActiveEntry();
     if (!item) return;
-    document.getElementById("qrScreenHeading").innerText = "QR Code";
     document.getElementById("qrTeacherDurationWrap").style.display = "block";
     document.getElementById("selQrScreenDuration").value = String(Math.max(15, Math.min(300, Number(item.qrExpirySec || 60) || 60)));
     document.getElementById("qrDirectVisualBox").innerHTML = "";
@@ -1460,7 +1412,7 @@
     const sheetHeader = document.getElementById("sheetColorfulHeader");
 
     const isSubjectScopedView = Boolean(
-      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-qr-generator" || viewId === "view-student-fields")
+      item && (viewId === "view-calendar" || viewId === "view-sheet" || viewId === "view-comma-mark" || viewId === "view-email-report" || viewId === "view-student-fields")
     );
 
     if (!isSubjectScopedView) {
@@ -2290,17 +2242,18 @@
       backEl.style.display = "none";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-      if (viewId !== "view-subjects") {
-        document.getElementById("studentPrimaryScannerBox").style.display = "none";
-      }
     } else if (["view-add-subject", "view-account", "view-change-password", "view-trash", "view-forgot", "view-admin", "view-student-join", "view-help-guide"].includes(viewId)) {
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
       document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
-    } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-qr-generator", "view-student-fields"].includes(viewId)) {
+    } else if (["view-calendar", "view-comma-mark", "view-email-report", "view-student-fields"].includes(viewId)) {
       backEl.style.display = "inline-block";
       document.getElementById("portalMainTitle").innerText = entry ? getEntryDisplayTitle(entry) : "Attendance";
       document.getElementById("portalSubLine").innerText = entry ? `User ID: ${entry.uniqueId}` : "";
+    } else if (viewId === "view-qr-generator") {
+      backEl.style.display = "inline-block";
+      document.getElementById("portalMainTitle").innerText = "Diploma Attendance";
+      document.getElementById("portalSubLine").innerText = "Digital Student Attendance Management";
     }
 
     applyActiveSubjectTheme(viewId);
@@ -3740,7 +3693,6 @@
     if (noticeEl) noticeEl.innerText = "";
 
     document.getElementById("sheetPencilBtn").style.display = isStudent ? "none" : "inline-block";
-    document.getElementById("sheetDotsBtn").style.display = isStudent ? "none" : "inline-block";
 
     const headerEl = document.getElementById("sheetColorfulHeader");
     headerEl.style.background = th.solid;
